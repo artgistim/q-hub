@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Qualtrics EX 實作教戰指南：照著八步完成三份 Engagement、新人關懷邀請催填、低分通知與三來源儀表板。">
+    <title>Q Hub｜Qualtrics EX｜自己做一次，再帶同事做</title>
+    <style>
+    :root {
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        
+        --bg-page: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-surface-alt: #f1f5f9;
+        --bg-card: #ffffff;
+        --border-main: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text-main: #0f172a;
+        --text-sub: #334155;
+        --text-muted: #64748b;
+        
+        --brand-teal: #0f766e;
+        --brand-teal-dark: #115e59;
+        --brand-teal-light: #f0fdfa;
+        --brand-teal-border: #99f6e4;
+        
+        --role-self: #0284c7;
+        --role-self-bg: #f0f9ff;
+        --role-self-border: #bae6fd;
+        
+        --role-manager: #6366f1;
+        --role-manager-bg: #eef2ff;
+        --role-manager-border: #c7d2fe;
+        
+        --role-buddy: #059669;
+        --role-buddy-bg: #ecfdf5;
+        --role-buddy-border: #a7f3d0;
+        
+        --alert-rose: #e11d48;
+        --alert-rose-bg: #fff1f2;
+        --alert-rose-border: #fecdd3;
+        
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+    }
+
+    [data-theme="dark"] {
+        --bg-page: #090d16;
+        --bg-surface: #111827;
+        --bg-surface-alt: #1f2937;
+        --bg-card: #111827;
+        --border-main: #1f2937;
+        --border-strong: #374151;
+        --text-main: #f9fafb;
+        --text-sub: #e5e7eb;
+        --text-muted: #9ca3af;
+        
+        --brand-teal: #14b8a6;
+        --brand-teal-dark: #0d9488;
+        --brand-teal-light: rgba(20, 184, 166, 0.12);
+        --brand-teal-border: #134e4a;
+        
+        --role-self: #38bdf8;
+        --role-self-bg: rgba(56, 189, 248, 0.1);
+        --role-self-border: #0369a1;
+        
+        --role-manager: #818cf8;
+        --role-manager-bg: rgba(129, 140, 248, 0.1);
+        --role-manager-border: #4338ca;
+        
+        --role-buddy: #34d399;
+        --role-buddy-bg: rgba(52, 211, 153, 0.1);
+        --role-buddy-border: #065f46;
+        
+        --alert-rose: #fb7185;
+        --alert-rose-bg: rgba(251, 113, 133, 0.1);
+        --alert-rose-border: #881337;
+        
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+        --shadow-md: 0 4px 10px rgba(0,0,0,0.5);
+        --shadow-lg: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+        font-family: var(--font-sans);
+        background: var(--bg-page);
+        color: var(--text-main);
+        line-height: 1.8;
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* 頂部固定列 */
+    .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-main);
+        box-shadow: var(--shadow-sm);
+        backdrop-filter: blur(8px);
+    }
+    .top-bar-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+        font-size: 24px;
+        background: var(--brand-teal-light);
+        padding: 8px 10px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--brand-teal-border);
+    }
+    .brand-title { font-size: 19px; font-weight: 750; color: var(--text-main); letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); display: block; }
+    
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .progress-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--bg-surface-alt);
+        padding: 6px 14px;
+        border-radius: 30px;
+        border: 1px solid var(--border-main);
+    }
+    .progress-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .progress-bar-track {
+        width: 110px;
+        height: 8px;
+        background: var(--border-main);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--brand-teal), #059669);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+    .progress-text { font-size: 12px; font-weight: 700; color: var(--brand-teal); font-variant-numeric: tabular-nums; }
+    
+    .tool-btn {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-main);
+        color: var(--text-sub);
+        padding: 7px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+    .tool-btn:hover { background: var(--bg-surface-alt); color: var(--text-main); border-color: var(--border-strong); }
+    .tool-btn:focus-visible { outline: 2px solid var(--brand-teal); outline-offset: 2px; }
+
+    /* 版面雙欄結構 */
+    .app-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        gap: 36px;
+        align-items: start;
+    }
+
+    /* 左側側邊欄導覽 */
+    .sidebar {
+        position: sticky;
+        top: 86px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-lg);
+        padding: 20px 16px;
+        box-shadow: var(--shadow-sm);
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+    }
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--border-main);
+    }
+    .sidebar-title { font-size: 14px; font-weight: 750; color: var(--text-main); letter-spacing: 0.04em; text-transform: uppercase; }
+    .sidebar-badge { font-size: 11px; font-weight: 700; color: var(--brand-teal); background: var(--brand-teal-light); padding: 2px 8px; border-radius: 12px; }
+    
+    .nav-steps { display: flex; flex-direction: column; gap: 6px; }
+    .nav-step-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: var(--text-sub);
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+    }
+    .nav-step-link:hover { background: var(--bg-surface-alt); color: var(--text-main); }
+    .nav-step-link.active {
+        background: var(--brand-teal-light);
+        border-color: var(--brand-teal-border);
+        color: var(--brand-teal);
+        font-weight: 650;
+    }
+    .nav-step-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--bg-surface-alt);
+        color: var(--text-muted);
+        padding: 3px 6px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+    .nav-step-link.active .nav-step-num { background: var(--brand-teal); color: white; }
+    .nav-step-info { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .nav-step-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-step-badge { font-size: 11px; color: var(--text-muted); }
+    .nav-check-icon {
+        font-size: 14px;
+        color: var(--border-strong);
+        transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .nav-step-link.completed .nav-check-icon {
+        color: #10b981;
+        font-weight: bold;
+        transform: scale(1.15);
+    }
+    .nav-step-link.completed .nav-step-badge { color: #10b981; font-weight: 600; }
+    
+    .sidebar-footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-main); display: flex; flex-direction: column; gap: 6px; }
+    .nav-files-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        transition: all 0.15s ease;
+    }
+    .nav-files-link:hover { background: var(--bg-surface-alt); color: var(--text-main); }
+
+    /* 主內容區 */
+    .main-content { min-width: 0; max-width: 980px; }
+
+    /* 前言 Hero 區塊 */
+    .hero-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-main);
+        border-top: 5px solid var(--brand-teal);
+        border-radius: var(--radius-lg);
+        padding: 36px 36px 40px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 36px;
+    }
+    .hero-eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        font-weight: 800;
+        color: var(--brand-teal);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+    .hero-title {
+        font-size: clamp(26px, 3.2vw, 36px);
+        font-weight: 800;
+        line-height: 1.3;
+        letter-spacing: -0.025em;
+        margin-bottom: 18px;
+        color: var(--text-main);
+    }
+
+    /* 步驟大卡片 */
+    .step-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-lg);
+        padding: 36px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 36px;
+        scroll-margin-top: 96px;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .step-card:hover { box-shadow: var(--shadow-md); }
+    .step-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid var(--bg-surface-alt);
+        gap: 16px;
+    }
+    .step-header-left { display: flex; align-items: center; gap: 14px; }
+    .step-badge {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        background: var(--brand-teal);
+        color: white;
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        flex-shrink: 0;
+    }
+    .files-badge { background: #475569; }
+    .step-title {
+        font-size: clamp(20px, 2.4vw, 26px);
+        font-weight: 750;
+        line-height: 1.4;
+        color: var(--text-main);
+        letter-spacing: -0.015em;
+    }
+    .step-header-meta { flex-shrink: 0; }
+    .step-task-pill {
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--brand-teal);
+        background: var(--brand-teal-light);
+        border: 1px solid var(--brand-teal-border);
+        padding: 4px 10px;
+        border-radius: 20px;
+    }
+
+    /* 步驟底部導引 */
+    .step-card-footer {
+        margin-top: 32px;
+        padding-top: 22px;
+        border-top: 1px dashed var(--border-main);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .step-footer-hint { font-size: 13.5px; color: var(--text-muted); }
+    .btn-next-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--brand-teal);
+        color: white;
+        padding: 9px 18px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: all 0.15s ease;
+        box-shadow: 0 2px 4px rgba(15, 118, 110, 0.2);
+    }
+    .btn-next-step:hover { background: var(--brand-teal-dark); transform: translateX(2px); }
+
+    /* 核心目標卡片 (Goal Box) */
+    .goal-box {
+        background: var(--brand-teal-light);
+        border: 1px solid var(--brand-teal-border);
+        border-left: 5px solid var(--brand-teal);
+        border-radius: var(--radius-md);
+        padding: 18px 22px;
+        margin: 20px 0 24px;
+    }
+    .goal-tag { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 750; color: var(--brand-teal); margin-bottom: 6px; }
+    .goal-icon { font-size: 18px; }
+    .goal-desc { font-size: 16px; font-weight: 550; color: var(--text-main); line-height: 1.6; margin: 0; }
+
+    /* 實作清單卡片 (Checklist Box) */
+    .checklist-card {
+        background: var(--bg-surface-alt);
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-md);
+        padding: 22px 24px;
+        margin: 24px 0;
+    }
+    .checklist-header { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 750; color: var(--text-main); margin-bottom: 16px; }
+    .chk-icon { font-size: 17px; }
+    .task-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .task-item { position: relative; }
+    .task-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        cursor: pointer;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        transition: background-color 0.15s ease;
+    }
+    .task-label:hover { background: rgba(0,0,0,0.025); }
+    [data-theme="dark"] .task-label:hover { background: rgba(255,255,255,0.03); }
+    .task-checkbox {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--border-strong);
+        border-radius: 5px;
+        background: var(--bg-surface);
+        cursor: pointer;
+        margin-top: 3px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+    .task-checkbox:checked {
+        background: var(--brand-teal);
+        border-color: var(--brand-teal);
+    }
+    .task-checkbox:checked::after {
+        content: '✓';
+        color: white;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .task-content { flex: 1; font-size: 15.5px; line-height: 1.7; color: var(--text-main); transition: all 0.2s ease; }
+    .task-checkbox:checked ~ .task-content {
+        color: var(--text-muted);
+        text-decoration: line-through;
+        opacity: 0.8;
+    }
+
+    /* 驗收標竿卡片 (Checkpoint Box) */
+    .checkpoint-box {
+        background: var(--role-buddy-bg);
+        border: 1px solid var(--role-buddy-border);
+        border-left: 5px solid var(--role-buddy);
+        border-radius: var(--radius-md);
+        padding: 18px 22px;
+        margin: 24px 0;
+    }
+    .cp-tag { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 750; color: var(--role-buddy); margin-bottom: 6px; }
+    .cp-desc { font-size: 15px; color: var(--text-main); margin: 0; line-height: 1.65; }
+
+    /* 官方文獻卡片 (Official Box) */
+    .official-box {
+        background: var(--bg-surface-alt);
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+        margin: 20px 0;
+    }
+    .doc-tag { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; color: var(--text-muted); margin-bottom: 6px; }
+    .doc-desc { font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+
+    /* 範本卡片 (Template Card) */
+    .template-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        margin: 20px 0;
+        box-shadow: var(--shadow-sm);
+    }
+    .template-header {
+        background: var(--bg-surface-alt);
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-main);
+    }
+    .template-title { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+    .btn-copy-template, .btn-action, .btn-copy-code, .btn-copy-row {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-main);
+        color: var(--brand-teal);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.15s ease;
+    }
+    .btn-copy-template:hover, .btn-action:hover, .btn-copy-code:hover, .btn-copy-row:hover {
+        background: var(--brand-teal);
+        color: white;
+        border-color: var(--brand-teal);
+    }
+    .template-body { padding: 16px 18px; }
+    .template-quote {
+        font-size: 15px;
+        font-style: normal;
+        color: var(--text-main);
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* 表格現代化樣式 */
+    .table-wrap {
+        overflow-x: auto;
+        margin: 22px 0;
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-sm);
+    }
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+        text-align: left;
+    }
+    .modern-table th, .modern-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-main);
+        vertical-align: middle;
+    }
+    .modern-table th {
+        background: var(--bg-surface-alt);
+        font-weight: 700;
+        color: var(--text-main);
+        font-size: 13.5px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+    .modern-table tr:last-child td { border-bottom: none; }
+    .modern-table tr:hover td { background: rgba(0,0,0,0.015); }
+    [data-theme="dark"] .modern-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* 指標對照表格樣式 */
+    .metrics-table th { background: var(--bg-surface-alt); }
+    .metric-cell { min-width: 140px; }
+    .metric-num-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .metric-val { font-size: 16px; font-family: var(--font-mono); font-weight: 750; color: var(--text-main); }
+    .score-low-tag {
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--alert-rose-bg);
+        color: var(--alert-rose);
+        border: 1px solid var(--alert-rose-border);
+        padding: 1px 6px;
+        border-radius: 4px;
+    }
+    .metric-bar-bg { width: 100%; height: 6px; background: var(--border-main); border-radius: 3px; overflow: hidden; }
+    .metric-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+
+    /* 題庫 Details / Table */
+    .qbank-details {
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-md);
+        margin: 22px 0;
+        overflow: hidden;
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease;
+    }
+    .qbank-details[open] { border-color: var(--border-strong); }
+    .qbank-summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 16px 20px;
+        background: var(--bg-surface-alt);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        user-select: none;
+    }
+    .qbank-summary::-webkit-details-marker { display: none; }
+    .summary-left { display: flex; align-items: center; gap: 12px; }
+    .qbank-badge { font-size: 12px; font-weight: 750; padding: 3px 8px; border-radius: 4px; }
+    .badge-self { background: var(--role-self-bg); color: var(--role-self); border: 1px solid var(--role-self-border); }
+    .badge-manager { background: var(--role-manager-bg); color: var(--role-manager); border: 1px solid var(--role-manager-border); }
+    .badge-buddy { background: var(--role-buddy-bg); color: var(--role-buddy); border: 1px solid var(--role-buddy-border); }
+    .summary-title { font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .summary-pill { font-size: 12px; color: var(--text-muted); background: var(--bg-surface); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border-main); }
+    .summary-toggle-icon { font-size: 16px; color: var(--text-muted); transition: transform 0.2s ease; }
+    .qbank-details[open] .summary-toggle-icon { transform: rotate(180deg); }
+    
+    .qbank-toolbar {
+        padding: 12px 18px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-main);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .qbank-search-box { display: flex; align-items: center; gap: 8px; background: var(--bg-surface-alt); padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-main); flex: 1; max-width: 320px; }
+    .search-icon { font-size: 13px; color: var(--text-muted); }
+    .qbank-input { border: none; background: transparent; font-size: 13px; color: var(--text-main); outline: none; width: 100%; }
+    .qbank-actions { display: flex; align-items: center; gap: 10px; }
+    .qbank-count-pill { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    
+    .td-qid { width: 75px; text-align: center; }
+    .qid-badge { font-family: var(--font-mono); font-size: 12px; font-weight: 750; background: var(--bg-surface-alt); color: var(--text-sub); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-main); }
+    .td-qtext { line-height: 1.6; }
+    .td-action { width: 85px; text-align: right; }
+    .th-action { text-align: right; }
+
+    /* 程式碼與按鈕 */
+    .code-block-card {
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: var(--radius-md);
+        margin: 20px 0;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+    .code-block-header {
+        background: #1e293b;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: #94a3b8;
+    }
+    .code-block-card pre { padding: 14px 18px; margin: 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; }
+
+    /* 行內元素樣式 */
+    a.ext-link { color: var(--brand-teal); text-decoration: none; font-weight: 600; transition: color 0.15s ease; }
+    a.ext-link:hover { color: var(--brand-teal-dark); text-decoration: underline; }
+    .ext-arrow { font-size: 11px; margin-left: 2px; vertical-align: super; }
+    
+    .file-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--bg-surface-alt);
+        border: 1px solid var(--border-main);
+        padding: 2px 8px;
+        border-radius: 4px;
+        text-decoration: none;
+        color: var(--brand-teal);
+        font-weight: 600;
+        transition: all 0.15s ease;
+    }
+    .file-chip:hover { background: var(--brand-teal-light); border-color: var(--brand-teal); }
+    .chip-icon { font-size: 13px; }
+    
+    code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-surface-alt); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--border-main); }
+    .code-badge.role-self code { background: var(--role-self-bg); color: var(--role-self); border-color: var(--role-self-border); }
+    .code-badge.role-manager code { background: var(--role-manager-bg); color: var(--role-manager); border-color: var(--role-manager-border); }
+    .code-badge.role-buddy code { background: var(--role-buddy-bg); color: var(--role-buddy); border-color: var(--role-buddy-border); }
+    
+    .role-self-text { color: var(--role-self); }
+    .role-manager-text { color: var(--role-manager); }
+    .role-buddy-text { color: var(--role-buddy); }
+
+    .section-divider { border: 0; border-top: 1px solid var(--border-main); margin: 32px 0; }
+    .section-h3 { font-size: 18px; font-weight: 750; margin: 28px 0 14px; color: var(--text-main); }
+    .prose-p { margin: 16px 0; line-height: 1.8; color: var(--text-sub); }
+
+    /* 頁尾 */
+    .page-footer {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 24px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-muted);
+        border-top: 1px solid var(--border-main);
+    }
+    .page-footer a { color: var(--brand-teal); text-decoration: none; font-weight: 600; }
+
+    /* Toast 通知 */
+    .toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+    }
+    .toast {
+        background: #0f172a;
+        color: white;
+        padding: 10px 18px;
+        border-radius: var(--radius-md);
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: auto;
+    }
+    @keyframes toast-in {
+        from { transform: translateY(12px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* RWD 響應式佈局 */
+    @media (max-width: 1024px) {
+        .app-container { grid-template-columns: 1fr; }
+        .sidebar { display: none; }
+    }
+    @media (max-width: 768px) {
+        .top-bar-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+        .top-actions { justify-content: space-between; }
+        .progress-bar-track { width: 80px; }
+        .hero-card, .step-card { padding: 22px 18px; }
+        .brand-sub { display: none; }
+        .step-card-footer { flex-direction: column; align-items: stretch; }
+        .btn-next-step { justify-content: center; }
+    }
+
+    /* 列印友善樣式 */
+    @media print {
+        .top-bar, .sidebar, .qbank-toolbar, .btn-action, .btn-copy-template, .btn-copy-row, .btn-copy-code, .toast-container, .step-card-footer { display: none !important; }
+        body { background: white !important; color: black !important; font-size: 10pt; line-height: 1.5; }
+        .app-container { max-width: none; padding: 0; display: block; }
+        .main-content { max-width: none; }
+        .hero-card, .step-card { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 24pt !important; page-break-inside: avoid; }
+        .qbank-details { border: 1px solid #ccc !important; }
+        .qbank-details summary { font-weight: bold; }
+        a { color: black !important; text-decoration: underline; }
+    }
+    </style>
+<style>
+html{scroll-padding-top:92px}body{padding-top:66px}
+.hub-nav{position:fixed;z-index:50;inset:0 0 auto;height:66px;display:flex;align-items:center;gap:32px;padding:0 28px;background:#102f40;color:#f3f6f5;border-bottom:1px solid #46616d;font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif}
+.hub-nav .hub-brand{display:flex;align-items:center;gap:10px;color:white;font-weight:750;letter-spacing:2px;text-decoration:none;white-space:nowrap}
+.hub-mark{display:grid;place-items:center;width:31px;height:31px;background:#dfb365;color:#102f40;border-radius:8px;font-size:20px}
+.hub-links{display:flex;gap:8px;overflow:auto;white-space:nowrap}.hub-links a{padding:10px 13px;color:#cbd9df;text-decoration:none;border-radius:7px;font-size:13px}.hub-links a:hover,.hub-links a[aria-current=page]{color:white;background:#284b5d}.hub-links a[aria-current=page]{box-shadow:inset 0 -2px #dfb365}
+.hub-nav .hub-owner{margin-left:auto;color:#cbd9df;font-size:11px;letter-spacing:1px;white-space:nowrap}
+.side,.lab-page>aside{top:66px;background:#173d4c}.side nav a:hover{background:#2b5260}
+.top-bar{top:66px!important;z-index:30!important}.sidebar{top:150px!important}
+.hub-note{margin:26px 0;padding:14px 18px;border-left:3px solid #ba8b41;background:#f6efdf;font-size:14px;color:#4c493f}
+.hub-bridge{display:flex;gap:12px;flex-wrap:wrap;padding-top:12px}.hub-bridge a{font-size:14px;text-decoration:none;padding:8px 14px;border:1px solid #b7c9c7;border-radius:7px}
+.hub-intro{border-top:1px solid #cddbd8;padding-top:22px;margin-top:20px}.hub-intro p{font-size:14px;color:#576d73}
+.hub-catalog{padding:30px;background:white;border:1px solid #dce6e5;border-radius:14px;margin:30px 0}.hub-catalog>p{font-size:14px}.hub-file-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 20px;padding:10px 18px 18px}.hub-file-list a{padding:10px 0;font-size:13px;overflow-wrap:anywhere;display:flex;align-items:start;justify-content:space-between;gap:12px;border-bottom:1px solid #e5ecea}.hub-file-list small{white-space:nowrap;color:#657b80;font-size:11px}.hub-catalog summary{cursor:pointer;padding:14px;font-weight:600}.hub-catalog details{border:1px solid #dce6e5;border-radius:9px;margin:12px 0}.hub-catalog .hub-download-all{display:inline-block;background:#146c70;color:white;padding:11px 20px;border-radius:8px;text-decoration:none}
+.hub-guide{padding-top:45px;margin-top:55px;border-top:3px solid #b58a43}.hub-guide .guide-toc{position:static;margin-bottom:28px}.hub-guide h1{font-size:30px}.hub-guide h2{font-size:24px;margin-top:36px}.hub-guide p,.hub-guide li{max-width:85ch}.hub-guide .toc-links{display:flex;flex-wrap:wrap;gap:8px}.hub-guide .toc-links a{font-size:13px;padding:5px 9px;border:1px solid #dce6e5;border-radius:5px}.hub-guide pre{white-space:pre;overflow:auto}.hub-guide :target{scroll-margin-top:90px}
+.hero h1{max-width:760px}.road{border-top:3px solid #63928e;transition:transform .15s,box-shadow .15s}.road:hover{transform:translateY(-2px);box-shadow:0 7px 20px #173d3812}.road:last-child{border-top-color:#bd924a}.hero .eyebrow{color:#a27432}
+.hub-status{position:fixed;bottom:18px;right:18px;z-index:60;padding:12px 20px;background:#173d4c;color:white;border-radius:8px;max-width:calc(100vw - 36px);font-size:14px}.hub-status:empty{display:none}
+@media(max-width:980px){.hub-owner{display:none}.hub-nav{gap:16px;padding:0 16px}.lab-page>aside{top:66px}}
+@media(max-width:760px){body{padding-top:106px}.hub-nav{height:106px;flex-wrap:wrap;gap:0;padding:10px 16px}.hub-brand{height:32px}.hub-links{width:100%;gap:2px}.hub-links a{padding:9px 10px;font-size:12px}.side{position:static}.top-bar{top:106px!important}.lab-page>aside{top:106px}.hub-file-list{grid-template-columns:1fr}.hub-catalog{padding:20px 16px}html{scroll-padding-top:140px}.hub-guide :target{scroll-margin-top:130px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.road{transition:none}}
+@media print{body{padding-top:0}.hub-nav,.hub-catalog,.hub-status,.hub-bridge{display:none!important}.hub-guide{break-before:page}}
+</style><meta name="theme-color" content="#102f40"></head>
+<body><nav class="hub-nav" aria-label="網站導覽"><a class="hub-brand" href="index.html"><span class="hub-mark">Q</span> Q HUB</a><div class="hub-links"><a href="index.html">學習地圖</a><a href="guide.html" aria-current="page">精簡實作8步</a><a href="lab.html">實作實驗室</a><a href="resources.html">進階資源</a><a href="exam.html">證照模擬考（140題）</a><a href="index.html#materials">教材下載</a></div><span class="hub-owner">TIM CHO · LEARNING NOTES</span></nav>
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <div class="brand-group">
+                <span class="brand-icon">⚡</span>
+                <div>
+                    <h1 class="brand-title">Qualtrics EX｜自己做一次，再帶同事做</h1>
+                    <span class="brand-sub">8 步循序實作 · 4 位新人 × 3 方視角 · 離線互動教戰手冊</span>
+                </div>
+            </div>
+            <div class="top-actions">
+                <div class="progress-pill">
+                    <span class="progress-label">實作進度</span>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="global-progress-bar"></div>
+                    </div>
+                    <span class="progress-text" id="global-progress-text">0 / 38 項 (0%)</span>
+                </div>
+                <button type="button" class="tool-btn" id="btn-theme" title="切換深淺模式" onclick="toggleTheme()">🌓 主題</button>
+                <button type="button" class="tool-btn" id="btn-expand" title="展開/摺疊全部題庫" onclick="toggleAllDetails()">📖 題庫</button>
+                <button type="button" class="tool-btn" id="btn-reset" title="重設所有打勾進度" onclick="resetProgress()">🔄 重設</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">實作章節導覽</span>
+                <span class="sidebar-badge" id="sidebar-step-count">0/8 步完成</span>
+            </div>
+            <nav class="nav-steps" aria-label="八步實作導覽">
+                <a href="#step-01" class="nav-step-link" id="nav-link-step-01" data-step="01"><div class="nav-step-num">01</div><div class="nav-step-info"><span class="nav-step-title">建立三份問卷</span><span class="nav-step-badge" id="badge-step-01">5 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-02" class="nav-step-link" id="nav-link-step-02" data-step="02"><div class="nav-step-num">02</div><div class="nav-step-info"><span class="nav-step-title">把問卷對應到正確的人</span><span class="nav-step-badge" id="badge-step-02">5 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-03" class="nav-step-link" id="nav-link-step-03" data-step="03"><div class="nav-step-num">03</div><div class="nav-step-info"><span class="nav-step-title">寄出一次測試邀請</span><span class="nav-step-badge" id="badge-step-03">4 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-04" class="nav-step-link" id="nav-link-step-04" data-step="04"><div class="nav-step-num">04</div><div class="nav-step-info"><span class="nav-step-title">設定低分通知</span><span class="nav-step-badge" id="badge-step-04">4 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-05" class="nav-step-link" id="nav-link-step-05" data-step="05"><div class="nav-step-num">05</div><div class="nav-step-info"><span class="nav-step-title">試填、催填，再完成全部回答</span><span class="nav-step-badge" id="badge-step-05">5 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-06" class="nav-step-link" id="nav-link-step-06" data-step="06"><div class="nav-step-num">06</div><div class="nav-step-info"><span class="nav-step-title">把三份結果放在同一張儀表板</span><span class="nav-step-badge" id="badge-step-06">6 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-07" class="nav-step-link" id="nav-link-step-07" data-step="07"><div class="nav-step-num">07</div><div class="nav-step-info"><span class="nav-step-title">安排一個具體的支持行動</span><span class="nav-step-badge" id="badge-step-07">4 項待辦</span></div><span class="nav-check-icon">✓</span></a><a href="#step-08" class="nav-step-link" id="nav-link-step-08" data-step="08"><div class="nav-step-num">08</div><div class="nav-step-info"><span class="nav-step-title">用同一份指引教同事</span><span class="nav-step-badge" id="badge-step-08">5 項待辦</span></div><span class="nav-check-icon">✓</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#files" class="nav-files-link">📁 練習檔案與本機驗算</a>
+                <a href="#intro" class="nav-files-link">🔝 回到前言導覽</a>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <section class="hero-card" id="intro" aria-labelledby="hero-title">
+                <div class="hero-eyebrow">QUALTRICS EX / PRACTICE GUIDE & ROADMAP</div>
+                <h2 id="hero-title" class="hero-title">Qualtrics EX｜自己做一次，再帶同事做</h2>
+                <div class="hero-body">
+                    <p class="prose-p">照著下面 8 步，完成一次新人關懷實作：建立三份 Engagement、邀請填答、提醒未填者、收到低分通知，最後在同一份 Dashboard 比較三方結果。</p>
+<p class="prose-p">這一輪使用 4 位新人、4 位主管、4 位夥伴，共 12 份指定回答。所有資料都是虛構。你只需要這份指引與 <code>03_練習資料/poc/</code>；<code>新人關懷8步實戰手冊.html</code> 是同內容的離線互動閱讀版，<code>05_工具與測試/py_code/check_poc_practice.py</code> 是選用的本機驗算工具。</p>
+<p class="prose-p"><strong>官方教材怎麼用：</strong>每一步先照中文步驟操作，遇到選單或概念問題，再看該步的官方文章與指定段落。中文內容是重點說明與本案實作教學，沒有提供官方文章的全文翻譯。官方畫面以連結中的版本為準。</p>
+<p class="prose-p"><strong>先準備：</strong>公司測試帳號可建立 Engagement，並能使用 Participants、Messages、Workflows、Dashboards。請管理員提供可用的測試身分與收件信箱；介面缺少選項時，記下功能名稱請管理員協助。全部操作先在 <code>TEST_</code> 專案進行。</p>
+<p class="prose-p"><strong>完成範圍：</strong>這份指引帶你完成單期流程；低分信先寄固定測試信箱。每月再評、主管同時評多人、動態查出主管信箱，接續文末的擴充實作，由公司帳號驗證後再使用。</p>
+<h3 class="section-h3">8 步實戰全景流程圖</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-00-1"><thead><tr><th scope="col">階段</th><th scope="col">步驟編號與名稱</th><th scope="col">核心任務與焦點</th><th scope="col">對應 Qualtrics 模組</th></tr></thead><tbody><tr><td><strong>階段一：問卷與名單</strong></td><td><strong>01｜建立三份問卷</strong></td><td>建立新人 (15 題)、主管 (11 題)、夥伴 (11 題) 題庫與量尺</td><td>Survey Projects</td></tr><tr><td></td><td><strong>02｜把問卷對應到正確的人</strong></td><td>匯入 4 位新人 × 3 方填答者 metadata 與期別共同鍵</td><td>Participants</td></tr><tr><td><strong>階段二：發送與通知</strong></td><td><strong>03｜寄出一次測試邀請</strong></td><td>發送專屬測試邀請連結，確認受評新人與期別 Piped Text</td><td>Messages / Emails</td></tr><tr><td></td><td><strong>04｜設定低分通知</strong></td><td>共同四題出現 1 或 2 分自動觸發關懷信至測試信箱</td><td>Workflows</td></tr><tr><td><strong>階段三：收集與驗證</strong></td><td><strong>05｜試填、催填，再完成全部回答</strong></td><td>演練催填機制，依指定答案完成 12 份作答，核對 11 封低分信</td><td>Responses &amp; Distribution</td></tr><tr><td></td><td><strong>06｜把三份結果放在同一張儀表板</strong></td><td>三來源多題映射至 4 大共同面向，以 Comparison Widget 橫向對照</td><td>Dashboards</td></tr><tr><td><strong>階段四：落地與賦能</strong></td><td><strong>07｜安排一個具體的支持行動</strong></td><td>設定主管權限範圍，將數據轉化為 1 週具體支持與回饋追蹤機制</td><td>Dashboard Roles &amp; Action</td></tr><tr><td></td><td><strong>08｜用同一份指引教同事</strong></td><td>帶教同事獨立重做，掌握日常操作三件事與分期擴充路徑</td><td>Team Enablement &amp; SOP</td></tr></tbody></table></div>
+<h3 class="section-h3">三方角色與專案代碼對照</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-00-2"><thead><tr><th scope="col">角色</th><th scope="col">英文代碼 (<code>rater_role</code>)</th><th scope="col">評量重點與題數</th><th scope="col">專案代碼 (<code>project_key</code>)</th><th scope="col">預設專案名稱</th></tr></thead><tbody><tr><td>👤 <strong class="role-highlight role-self-text">新人 (Self)</strong></td><td><span class="code-badge role-self"><code>self</code></span></td><td>新人自評工作學習、團隊適應與支持需求（15 題）</td><td><span class="code-badge role-self"><code>ENG_SELF</code></span></td><td><code>TEST_新人關懷_新人_Engagement</code></td></tr><tr><td>👔 <strong class="role-highlight role-manager-text">主管 (Manager)</strong></td><td><span class="code-badge role-manager"><code>manager</code></span></td><td>主管評估新人成長表現、工作量與指導重點（11 題）</td><td><span class="code-badge role-manager"><code>ENG_MANAGER</code></span></td><td><code>TEST_新人關懷_主管_Engagement</code></td></tr><tr><td>🤝 <strong class="role-highlight role-buddy-text">夥伴 (Buddy)</strong></td><td><span class="code-badge role-buddy"><code>buddy</code></span></td><td>同仁夥伴觀察日常互動、適應與實務示範（11 題）</td><td><span class="code-badge role-buddy"><code>ENG_BUDDY</code></span></td><td><code>TEST_新人關懷_夥伴_Engagement</code></td></tr></tbody></table></div>
+<h3 class="section-h3">4 大共同面向（橫向比較核心）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-00-3"><thead><tr><th scope="col">共同分析面向</th><th scope="col">Dashboard 映射欄位</th><th scope="col">新人自評題號</th><th scope="col">主管評估題號</th><th scope="col">夥伴觀察題號</th><th scope="col">評分量尺定義</th></tr></thead><tbody><tr><td><strong>學習進展</strong></td><td><code>learning</code></td><td>N01</td><td>M03</td><td>B05</td><td>1–5 分（1 非常不同意 ～ 5 非常同意）</td></tr><tr><td><strong>公司適應</strong></td><td><code>adaptation</code></td><td>N02</td><td>M05</td><td>B06</td><td>1–5 分（1 非常不同意 ～ 5 非常同意）</td></tr><tr><td><strong>工作表現</strong></td><td><code>performance</code></td><td>N03</td><td>M07</td><td>B09</td><td>1–5 分（1 非常不同意 ～ 5 非常同意）</td></tr><tr><td><strong>支援可得性</strong></td><td><code>support</code></td><td>N04</td><td>M08</td><td>B10</td><td>1–5 分（1 非常不同意 ～ 5 非常同意）</td></tr></tbody></table></div>
+<hr class="section-divider">
+                </div>
+            </section>
+
+            <section id="step-01" class="step-card step-card-step" aria-labelledby="title-step-01"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 01</span><h2 id="title-step-01" class="step-title">01｜建立三份問卷</h2></div><div class="step-header-meta"><span class="step-task-pill">5 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">建立新人、主管、夥伴各自填寫的 Engagement。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-01-1"><input type="checkbox" class="task-checkbox" id="task-01-1" data-step="01" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在 Projects 建立 Engagement，依下表命名。將實際專案 ID 記在 <a href="materials.zip" data-material="03_練習資料/poc/engagement_projects.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_projects.csv</code></a> 的 <code>actual_project_id</code> 欄。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-01-2"><input type="checkbox" class="task-checkbox" id="task-01-2" data-step="01" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">進入 Survey，依下方題庫建立單選題。可以先做好一題，再複製並修改文字。題目直接由本頁複製貼上。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-01-3"><input type="checkbox" class="task-checkbox" id="task-01-3" data-step="01" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">評分題統一使用：1 非常不同意、2 不同意、3 普通、4 同意、5 非常同意。在 Recode Values 核對 1–5；題號保留 N、M、B 標籤，實際 QID 以平台為準。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-01-4"><input type="checkbox" class="task-checkbox" id="task-01-4" data-step="01" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">每卷最後一題使用三項支持需求：1 技能訓練與實作示範、2 團隊交流與夥伴陪伴、3 目標釐清與主管回饋。這三題只計人次。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-01-5"><input type="checkbox" class="task-checkbox" id="task-01-5" data-step="01" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">評分題允許略過，缺答維持空白。預覽三卷，檢查題數、選項與手機畫面，再儲存／發布測試版本。</span></label></li>
+</ul></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-01-1"><thead><tr><th scope="col">專案代碼</th><th scope="col">專案名稱</th><th scope="col">題數</th></tr></thead><tbody><tr><td><span class="code-badge role-self"><code>ENG_SELF</code></span></td><td>TEST_新人關懷_新人_Engagement</td><td>N01–N15，共 15 題</td></tr><tr><td><span class="code-badge role-manager"><code>ENG_MANAGER</code></span></td><td>TEST_新人關懷_主管_Engagement</td><td>M01–M11，共 11 題</td></tr><tr><td><span class="code-badge role-buddy"><code>ENG_BUDDY</code></span></td><td>TEST_新人關懷_夥伴_Engagement</td><td>B01–B11，共 11 題</td></tr></tbody></table></div>
+<div class="template-card"><div class="template-header"><span class="template-title">📋 問卷開頭引言推薦範本（Survey Intro）</span><button type="button" class="btn-copy-template" onclick="copyTemplateText(this)">📋 複製範本</button></div><div class="template-body"><blockquote class="template-quote">問卷開頭可用：「本次用於了解新人學習與適應情形。HR 會依需要安排協助；回答會與測試身分連結，可見範圍依公司設定。」本題庫是練習設計，使用於正式調查前由 HR 審閱。</blockquote><textarea class="hidden-copy-source" aria-hidden="true" style="display:none;">本次用於了解新人學習與適應情形。HR 會依需要安排協助；回答會與測試身分連結，可見範圍依公司設定。</textarea></div></div>
+<details class="qbank-details" id="details-qbank-self" open><summary class="qbank-summary"><div class="summary-left"><span class="qbank-badge badge-self">新人題庫</span><strong class="summary-title">新人題庫</strong><span class="summary-pill">15 道題目</span></div><span class="summary-toggle-icon">▾</span></summary><div class="qbank-content"><div class="table-wrap" tabindex="0" role="region" aria-label="資料表格">
+        <div class="qbank-toolbar">
+            <div class="qbank-search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="qbank-input" placeholder="即時篩選題目或題號..." oninput="filterTable(this, 'qbank-self')">
+            </div>
+            <div class="qbank-actions">
+                <span class="qbank-count-pill">共 15 題</span>
+                <button type="button" class="btn-action" onclick="copyTableQuestions('qbank-self')">📋 複製全部題目</button>
+            </div>
+        </div>
+        <table class="modern-table qbank-table" id="qbank-self"><thead><tr><th scope="col">題號</th><th scope="col">題目</th><th scope="col" class="th-action">操作</th></tr></thead><tbody><tr><td class="td-qid"><span class="qid-badge">N01</span></td><td class="td-qtext"><span class="qtext-span">我能掌握目前工作需要的基本知識與技能。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我能掌握目前工作需要的基本知識與技能。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N02</span></td><td class="td-qtext"><span class="qtext-span">我能適應團隊的合作方式與工作節奏。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我能適應團隊的合作方式與工作節奏。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N03</span></td><td class="td-qtext"><span class="qtext-span">我能依約定的品質與時程完成目前交付的工作。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我能依約定的品質與時程完成目前交付的工作。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N04</span></td><td class="td-qtext"><span class="qtext-span">遇到工作困難時，我能及時取得需要的協助。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('遇到工作困難時，我能及時取得需要的協助。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N05</span></td><td class="td-qtext"><span class="qtext-span">我清楚知道本月的學習目標。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我清楚知道本月的學習目標。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N06</span></td><td class="td-qtext"><span class="qtext-span">公司提供的訓練有助於我完成工作。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('公司提供的訓練有助於我完成工作。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N07</span></td><td class="td-qtext"><span class="qtext-span">目前的工作量在我可負荷的範圍內。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('目前的工作量在我可負荷的範圍內。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N08</span></td><td class="td-qtext"><span class="qtext-span">我可以安心提出問題或不同意見。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我可以安心提出問題或不同意見。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N09</span></td><td class="td-qtext"><span class="qtext-span">主管清楚說明對我的工作期待。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('主管清楚說明對我的工作期待。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N10</span></td><td class="td-qtext"><span class="qtext-span">主管提供的回饋具體且有幫助。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('主管提供的回饋具體且有幫助。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N11</span></td><td class="td-qtext"><span class="qtext-span">主管願意安排時間了解我的適應狀況。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('主管願意安排時間了解我的適應狀況。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N12</span></td><td class="td-qtext"><span class="qtext-span">夥伴能協助我找到需要的資訊或窗口。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('夥伴能協助我找到需要的資訊或窗口。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N13</span></td><td class="td-qtext"><span class="qtext-span">夥伴願意主動關心我的學習情形。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('夥伴願意主動關心我的學習情形。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N14</span></td><td class="td-qtext"><span class="qtext-span">夥伴的示範有助於我熟悉團隊的工作方式。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('夥伴的示範有助於我熟悉團隊的工作方式。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">N15</span></td><td class="td-qtext"><span class="qtext-span">目前你最希望優先獲得哪一項支持？</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('目前你最希望優先獲得哪一項支持？', this)">📋 複製</button></td></tr></tbody></table></div></div></details>
+<details class="qbank-details" id="details-qbank-manager" open><summary class="qbank-summary"><div class="summary-left"><span class="qbank-badge badge-manager">主管題庫</span><strong class="summary-title">主管題庫</strong><span class="summary-pill">11 道題目</span></div><span class="summary-toggle-icon">▾</span></summary><div class="qbank-content"><div class="table-wrap" tabindex="0" role="region" aria-label="資料表格">
+        <div class="qbank-toolbar">
+            <div class="qbank-search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="qbank-input" placeholder="即時篩選題目或題號..." oninput="filterTable(this, 'qbank-manager')">
+            </div>
+            <div class="qbank-actions">
+                <span class="qbank-count-pill">共 11 題</span>
+                <button type="button" class="btn-action" onclick="copyTableQuestions('qbank-manager')">📋 複製全部題目</button>
+            </div>
+        </div>
+        <table class="modern-table qbank-table" id="qbank-manager"><thead><tr><th scope="col">題號</th><th scope="col">題目</th><th scope="col" class="th-action">操作</th></tr></thead><tbody><tr><td class="td-qid"><span class="qid-badge">M01</span></td><td class="td-qtext"><span class="qtext-span">這位新人清楚了解目前的學習目標。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人清楚了解目前的學習目標。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M02</span></td><td class="td-qtext"><span class="qtext-span">這位新人能運用訓練內容處理工作。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能運用訓練內容處理工作。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M03</span></td><td class="td-qtext"><span class="qtext-span">這位新人能掌握目前工作需要的基本知識與技能。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能掌握目前工作需要的基本知識與技能。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M04</span></td><td class="td-qtext"><span class="qtext-span">這位新人願意提出問題並尋求回饋。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人願意提出問題並尋求回饋。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M05</span></td><td class="td-qtext"><span class="qtext-span">這位新人能適應團隊的合作方式與工作節奏。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能適應團隊的合作方式與工作節奏。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M06</span></td><td class="td-qtext"><span class="qtext-span">這位新人與相關同仁的溝通順暢。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人與相關同仁的溝通順暢。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M07</span></td><td class="td-qtext"><span class="qtext-span">這位新人能依約定的品質與時程完成目前交付的工作。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能依約定的品質與時程完成目前交付的工作。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M08</span></td><td class="td-qtext"><span class="qtext-span">這位新人遇到工作困難時，能及時取得需要的協助。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人遇到工作困難時，能及時取得需要的協助。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M09</span></td><td class="td-qtext"><span class="qtext-span">目前安排給這位新人的工作量適合其學習階段。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('目前安排給這位新人的工作量適合其學習階段。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M10</span></td><td class="td-qtext"><span class="qtext-span">我已和這位新人討論下一階段的發展目標。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我已和這位新人討論下一階段的發展目標。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">M11</span></td><td class="td-qtext"><span class="qtext-span">下個月你準備優先提供這位新人哪一項支持？</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('下個月你準備優先提供這位新人哪一項支持？', this)">📋 複製</button></td></tr></tbody></table></div></div></details>
+<details class="qbank-details" id="details-qbank-buddy" open><summary class="qbank-summary"><div class="summary-left"><span class="qbank-badge badge-buddy">夥伴題庫</span><strong class="summary-title">夥伴題庫</strong><span class="summary-pill">11 道題目</span></div><span class="summary-toggle-icon">▾</span></summary><div class="qbank-content"><div class="table-wrap" tabindex="0" role="region" aria-label="資料表格">
+        <div class="qbank-toolbar">
+            <div class="qbank-search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="qbank-input" placeholder="即時篩選題目或題號..." oninput="filterTable(this, 'qbank-buddy')">
+            </div>
+            <div class="qbank-actions">
+                <span class="qbank-count-pill">共 11 題</span>
+                <button type="button" class="btn-action" onclick="copyTableQuestions('qbank-buddy')">📋 複製全部題目</button>
+            </div>
+        </div>
+        <table class="modern-table qbank-table" id="qbank-buddy"><thead><tr><th scope="col">題號</th><th scope="col">題目</th><th scope="col" class="th-action">操作</th></tr></thead><tbody><tr><td class="td-qid"><span class="qid-badge">B01</span></td><td class="td-qtext"><span class="qtext-span">這位新人清楚知道常用資訊與工具的位置。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人清楚知道常用資訊與工具的位置。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B02</span></td><td class="td-qtext"><span class="qtext-span">這位新人能找到適當的跨部門聯絡窗口。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能找到適當的跨部門聯絡窗口。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B03</span></td><td class="td-qtext"><span class="qtext-span">這位新人願意在不熟悉的地方提出問題。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人願意在不熟悉的地方提出問題。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B04</span></td><td class="td-qtext"><span class="qtext-span">這位新人能理解團隊日常合作的流程。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能理解團隊日常合作的流程。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B05</span></td><td class="td-qtext"><span class="qtext-span">這位新人能掌握目前工作需要的基本知識與技能。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能掌握目前工作需要的基本知識與技能。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B06</span></td><td class="td-qtext"><span class="qtext-span">這位新人能適應團隊的合作方式與工作節奏。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能適應團隊的合作方式與工作節奏。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B07</span></td><td class="td-qtext"><span class="qtext-span">這位新人能與同事保持良好的互動。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能與同事保持良好的互動。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B08</span></td><td class="td-qtext"><span class="qtext-span">我有足夠時間協助這位新人。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('我有足夠時間協助這位新人。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B09</span></td><td class="td-qtext"><span class="qtext-span">這位新人能依約定的品質與時程完成目前交付的工作。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人能依約定的品質與時程完成目前交付的工作。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B10</span></td><td class="td-qtext"><span class="qtext-span">這位新人遇到工作困難時，能及時取得需要的協助。</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('這位新人遇到工作困難時，能及時取得需要的協助。', this)">📋 複製</button></td></tr><tr><td class="td-qid"><span class="qid-badge">B11</span></td><td class="td-qtext"><span class="qtext-span">你觀察到這位新人最需要哪一項支持？</span></td><td class="td-action"><button type="button" class="btn-copy-row" title="複製此題" onclick="copyDirectText('你觀察到這位新人最需要哪一項支持？', this)">📋 複製</button></td></tr></tbody></table></div></div></details>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">三份獨立問卷，題數為 15／11／11，所有評分題都是相同的五點量尺。</p></div>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc"><a href="https://www.qualtrics.com/support/employee-experience/getting-started-employee-experience/employee-engagement-onboarding/building-engagement-survey/" target="_blank" rel="noopener noreferrer" class="ext-link">Building Your Engagement Survey<span class="ext-arrow">↗</span></a>。讀 Choosing Question Types、Building Your Survey Questions、Recode Values；重點是題型、題目編輯與數值方向。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-02" class="btn-next-step">前往第 02 步：把問卷對應到正確的人 →</a>
+                </div>
+                </section><section id="step-02" class="step-card step-card-step" aria-labelledby="title-step-02"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 02</span><h2 id="title-step-02" class="step-title">02｜把問卷對應到正確的人</h2></div><div class="step-header-meta"><span class="step-task-pill">5 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">每個專案加入 4 位填答者，讓回答保留「誰填、評誰、哪一期」。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-02-1"><input type="checkbox" class="task-checkbox" id="task-02-1" data-step="02" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">打開三份 <code>engagement_participants_*_poc.csv</code>，另存為 <code>practice_self.csv</code>、<code>practice_manager.csv</code>、<code>practice_buddy.csv</code>。原始範例保留供比對。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-02-2"><input type="checkbox" class="task-checkbox" id="task-02-2" data-step="02" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">將 <code>Email</code> 換成管理員核准、可收信的測試地址；<code>UniqueIdentifier</code> 使用不衝突的測試人員編號。若換編號，同步更新三檔中對應的 rater／subject／manager／buddy 欄位與任務鍵，保留四組對應順序，記下新舊編號對照，後續依此找指定答案。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-02-3"><input type="checkbox" class="task-checkbox" id="task-02-3" data-step="02" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">各專案進 Participants，下載該帳號的匯入範本，核對姓名、Email、UniqueIdentifier 欄名，再將對應的 <code>practice_*.csv</code> 內容放入範本匯入。補齊範本要求的姓名欄位；EX 欄名與本機 CSV 若不同，以平台範本為準。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-02-4"><input type="checkbox" class="task-checkbox" id="task-02-4" data-step="02" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">抽看一位主管。例如 M100 是填答者，受評新人是 E001。確認下表欄位存在且值正確，再核對夥伴與新人兩卷。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-02-5"><input type="checkbox" class="task-checkbox" id="task-02-5" data-step="02" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在問卷說明用編輯器的 Piped Text 選取可用的參與者 metadata，顯示受評姓名與期別。用正式測試邀請連結檢查文字，並確認匯出資料保留這些欄位。</span></label></li>
+</ul></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-02-1"><thead><tr><th scope="col">欄位</th><th scope="col">M100 評 E001 的例子</th><th scope="col">用途說明</th></tr></thead><tbody><tr><td>UniqueIdentifier／rater_eid</td><td>M100</td><td>填答者人員編號</td></tr><tr><td>subject_eid</td><td>E001</td><td>受評新人人員編號</td></tr><tr><td>rater_role</td><td>manager</td><td>填答者角色（self / manager / buddy）</td></tr><tr><td>cycle_id</td><td>E001-M01</td><td>新人與期別的共同鍵（貫穿多期追蹤）</td></tr><tr><td>assignment_id</td><td>E001-M01-manager-M100</td><td>這一次評量任務的唯一識別碼</td></tr><tr><td>subject_department</td><td>晶片研發部</td><td>受評新人當期所屬部門</td></tr></tbody></table></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">每個專案 4 位參與者；主管看到自己正在評哪位新人。匯入預覽出現更新既有人員時，先確認確實是核准的測試身分，再完成匯入。</p></div>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc"><a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/participants-tab/participants-ee/preparing-your-participant-file-for-import-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Preparing Your Participant File for Import (EX)<span class="ext-arrow">↗</span></a>。先讀 About Preparing Your Participant File 與 metadata 說明；本輪使用基本名單欄位。匯入按鈕可對照 <a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/participants-tab/participants-ee/adding-participants-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Adding Participants<span class="ext-arrow">↗</span></a>。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-03" class="btn-next-step">前往第 03 步：寄出一次測試邀請 →</a>
+                </div>
+                </section><section id="step-03" class="step-card step-card-step" aria-labelledby="title-step-03"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 03</span><h2 id="title-step-03" class="step-title">03｜寄出一次測試邀請</h2></div><div class="step-header-meta"><span class="step-task-pill">4 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">讓 12 位測試填答者收到各自的問卷連結。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-03-1"><input type="checkbox" class="task-checkbox" id="task-03-1" data-step="03" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在各 Engagement 開啟 Messages → Emails → Send a message → Survey invite。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-03-2"><input type="checkbox" class="task-checkbox" id="task-03-2" data-step="03" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">選本輪的 4 位測試參與者，填入下方文字，使用郵件編輯器提供的專屬問卷連結。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-03-3"><input type="checkbox" class="task-checkbox" id="task-03-3" data-step="03" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">核對角色、受評者、收件信箱及未來的截止時間。先寄一位確認，再寄同卷其餘三位，另外兩卷照做。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-03-4"><input type="checkbox" class="task-checkbox" id="task-03-4" data-step="03" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在郵件歷史看寄送狀態，並到測試信箱確認收到。打開連結，檢查新人與期別，先停在作答前。</span></label></li>
+</ul></div>
+<div class="template-card"><div class="template-header"><span class="template-title">✉️ 邀請信推薦範本（Messages Invite）</span><button type="button" class="btn-copy-template" onclick="copyTemplateText(this)">📋 複製範本</button></div><div class="template-body"><blockquote class="template-quote"><strong>邀請例句：</strong>「請完成本期新人關懷回饋。填答前請確認畫面上的新人姓名與期別，並於指定日期前送出。遇到問題請聯繫 HR 測試窗口。」實作時寫上明確日期。</blockquote><textarea class="hidden-copy-source" aria-hidden="true" style="display:none;">請完成本期新人關懷回饋。填答前請確認畫面上的新人姓名與期別，並於指定日期前送出。遇到問題請聯繫 HR 測試窗口。</textarea></div></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">三個專案都留下寄送紀錄，測試信箱收到正確角色的邀請。<code>example.com</code> 已換成可控收件地址。</p></div>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc"><a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/messages-tab/email-messages-overview-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Email Messages (EX)<span class="ext-arrow">↗</span></a>。讀 Sending an Employee Experience Survey Invite。這一步練習 Engagement 的單次邀請。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-04" class="btn-next-step">前往第 04 步：設定低分通知 →</a>
+                </div>
+                </section><section id="step-04" class="step-card step-card-step" aria-labelledby="title-step-04"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 04</span><h2 id="title-step-04" class="step-title">04｜設定低分通知</h2></div><div class="step-header-meta"><span class="step-task-pill">4 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">一份回答完成後，只要共同四題有 1 或 2 分，就寄一封測試關懷信。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-04-1"><input type="checkbox" class="task-checkbox" id="task-04-1" data-step="04" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在每個 Engagement 的 Workflows 建立事件型流程，選 Survey response → 新回答；設定只處理完成的回答。初次實作採正式測試連結提交，將匯入與未完成回答排除。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-04-2"><input type="checkbox" class="task-checkbox" id="task-04-2" data-step="04" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">新增一組 OR 條件：該卷共同四題任一題「等於 1 或 2」。使用單一 Email task，讓同份回答多題低分時仍只有一個通知動作。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-04-3"><input type="checkbox" class="task-checkbox" id="task-04-3" data-step="04" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">Email task 的收件人直接填固定測試信箱。主旨填「TEST 新人關懷｜請安排一次支持對談」，內文填「本次測試回覆出現需要協助的項目，請由 HR 核對後安排支持。」</span></label></li>
+<li class="task-item"><label class="task-label" for="task-04-4"><input type="checkbox" class="task-checkbox" id="task-04-4" data-step="04" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">儲存並啟用測試流程。下一步送出指定回答後，到 Run History 核對執行與收到的信。</span></label></li>
+</ul></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-04-1"><thead><tr><th scope="col">專案</th><th scope="col">判斷低分的四題</th></tr></thead><tbody><tr><td><span class="code-badge role-self"><code>ENG_SELF</code></span></td><td>N01、N02、N03、N04</td></tr><tr><td><span class="code-badge role-manager"><code>ENG_MANAGER</code></span></td><td>M03、M05、M07、M08</td></tr><tr><td><span class="code-badge role-buddy"><code>ENG_BUDDY</code></span></td><td>B05、B06、B09、B10</td></tr></tbody></table></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">三份已啟用的測試流程，收件人都是你控制的信箱。EX 的 participant metadata 無法直接帶入後續 Workflow task；正式依新人找主管信箱的路由，依文末擴充方式驗證。</p></div>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc">先讀 <a href="https://www.qualtrics.com/support/survey-platform/actions-module/survey-response-events/" target="_blank" rel="noopener noreferrer" class="ext-link">Survey Response Event<span class="ext-arrow">↗</span></a> 的 Types of Projects That Can Start This Event 與新回答設定，再讀 <a href="https://www.qualtrics.com/support/survey-platform/actions-module/email-task/" target="_blank" rel="noopener noreferrer" class="ext-link">Email Task<span class="ext-arrow">↗</span></a> 的 Setting Up an Email Task。重點是「事件 → 條件 → 一個通知動作」。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-05" class="btn-next-step">前往第 05 步：試填、催填，再完成全部回答 →</a>
+                </div>
+                </section><section id="step-05" class="step-card step-card-step" aria-labelledby="title-step-05"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 05</span><h2 id="title-step-05" class="step-title">05｜試填、催填，再完成全部回答</h2></div><div class="step-header-meta"><span class="step-task-pill">5 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">驗證提醒與低分通知，最後留下可驗算的 12 份回答。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-05-1"><input type="checkbox" class="task-checkbox" id="task-05-1" data-step="05" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">打開 <a href="materials.zip" data-material="03_練習資料/poc/engagement_poc_responses.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_poc_responses.csv</code></a>，依 <code>project_key</code>、<code>rater_eid</code> 找到指定答案。新人填 N 欄、主管填 M 欄、夥伴填 B 欄；逐份從邀請連結手填。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-05-2"><input type="checkbox" class="task-checkbox" id="task-05-2" data-step="05" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">先完成 E001 的新人卷，以及 B201 評 E002 的夥伴卷。另挑 E002 新人卷填幾題後暫停，讓 E003 新人卷維持未開始。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-05-3"><input type="checkbox" class="task-checkbox" id="task-05-3" data-step="05" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在新人專案的各批原邀請建立 Send a reminder，以測試時間寄出，檢查已完成、填答中、未開始三種狀態的收件結果。已完成者應排除；填答中與未開始者的處理，依平台紀錄核對。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-05-4"><input type="checkbox" class="task-checkbox" id="task-05-4" data-step="05" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">觀察低分通知：E001 的 N01=2，預期有一封；B201 的四個共同題為 4、5、3、4，預期沒有。到 Workflows 的 Run History 看事件與 task，並確認測試信箱。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-05-5"><input type="checkbox" class="task-checkbox" id="task-05-5" data-step="05" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">繼續將 12 份回答全部依指定答案完成。E002 使用原連結接續。每個專案應各有 4 份完成回答。</span></label></li>
+</ul></div>
+<div class="template-card"><div class="template-header"><span class="template-title">⏰ 催填信推薦範本（Survey Reminder）</span><button type="button" class="btn-copy-template" onclick="copyTemplateText(this)">📋 複製範本</button></div><div class="template-body"><blockquote class="template-quote"><strong>提醒例句：</strong>「本期新人關懷尚待完成，請在指定日期前使用原邀請連結接續填寫。謝謝你提供具體回饋，協助安排後續支持。」</blockquote><textarea class="hidden-copy-source" aria-hidden="true" style="display:none;">本期新人關懷尚待完成，請在指定日期前使用原邀請連結接續填寫。謝謝你提供具體回饋，協助安排後續支持。</textarea></div></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">12 份完成回答；共同題低分規則對應新人 4 封、主管 4 封、夥伴 3 封，共 11 封預期通知。這是本機指定答案的預期值，請以實際寄送與 Run History 核對。相同回答額外重跑流程可能再寄信，對帳時分開記錄。</p></div>
+<p class="prose-p">固定時程可練習「首封後第 3、7 日提醒」，本次先測一次提醒以觀察結果。指定答案檔是手填用的對照表；平台回答匯入需另依平台範本處理。</p>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc"><a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/messages-tab/email-messages-overview-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Email Messages (EX)<span class="ext-arrow">↗</span></a> 的 Survey Reminders，以及 <a href="https://www.qualtrics.com/support/survey-platform/actions-module/actions-reporting/" target="_blank" rel="noopener noreferrer" class="ext-link">Workflows Run &amp; Revision Histories<span class="ext-arrow">↗</span></a> 的 Run History。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-06" class="btn-next-step">前往第 06 步：把三份結果放在同一張儀表板 →</a>
+                </div>
+                </section><section id="step-06" class="step-card step-card-step" aria-labelledby="title-step-06"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 06</span><h2 id="title-step-06" class="step-title">06｜把三份結果放在同一張儀表板</h2></div><div class="step-header-meta"><span class="step-task-pill">6 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">用四個共同面向比較新人、主管與夥伴，先核對平均與有效回答數。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-06-1"><input type="checkbox" class="task-checkbox" id="task-06-1" data-step="06" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在 <span class="code-badge role-self"><code>ENG_SELF</code></span> 建立測試 Dashboard。進 Settings → Dashboard data → Add Source，加入 <span class="code-badge role-manager"><code>ENG_MANAGER</code></span> 與 <span class="code-badge role-buddy"><code>ENG_BUDDY</code></span>。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-06-2"><input type="checkbox" class="task-checkbox" id="task-06-2" data-step="06" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">依下表將三卷同意義的題目映射到同一欄，型別選 Number Set。另映射 <code>rater_role</code> 為 Text Set，並保留 subject_eid、cycle_id、cycle_month、subject_department。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-06-3"><input type="checkbox" class="task-checkbox" id="task-06-3" data-step="06" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">在 Scales 設定本案例的 1–2 負向、3 中立、4–5 正向。確認三卷都是相同的數值方向。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-06-4"><input type="checkbox" class="task-checkbox" id="task-06-4" data-step="06" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">新增 Comparison widget。Source 選三份專案，Items 選四個共同欄位，Breakouts 選 <code>rater_role</code>，開啟 Show Mean 與 Show Response Counts。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-06-5"><input type="checkbox" class="task-checkbox" id="task-06-5" data-step="06" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">依序切換四個面向，對照下方平均表與 <a href="materials.zip" data-material="03_練習資料/poc/engagement_poc_expected_metrics.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_poc_expected_metrics.csv</code></a>。每角色每題的有效 N 都是 4；Distribution 欄讀的是正向／中立／負向比例。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-06-6"><input type="checkbox" class="task-checkbox" id="task-06-6" data-step="06" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">需要直條圖時，先為三個來源各做一張相同尺度的圖，放在同頁；平均值刻度一致。單張合併三角色直條的 Source／series 支援情形，請在公司帳號另行確認。</span></label></li>
+</ul></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-06-1"><thead><tr><th scope="col">共同面向</th><th scope="col">Dashboard 欄位</th><th scope="col">新人</th><th scope="col">主管</th><th scope="col">夥伴</th></tr></thead><tbody><tr><td>學習進展</td><td>learning</td><td>N01</td><td>M03</td><td>B05</td></tr><tr><td>公司適應</td><td>adaptation</td><td>N02</td><td>M05</td><td>B06</td></tr><tr><td>工作表現</td><td>performance</td><td>N03</td><td>M07</td><td>B09</td></tr><tr><td>支援可得性</td><td>support</td><td>N04</td><td>M08</td><td>B10</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table metrics-table" id="table-step-06-2"><thead><tr><th scope="col">指定答案的預期平均（每格 N=4）</th><th scope="col">新人</th><th scope="col">主管</th><th scope="col">夥伴</th></tr></thead><tbody><tr><td>學習進展</td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.50</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:70%;background:var(--role-self);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">2.75</strong> <span class="score-low-tag">需關注</span></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:55%;background:var(--role-manager);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.25</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:65%;background:var(--role-buddy);"></div></div></div></td></tr><tr><td>公司適應</td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.25</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:65%;background:var(--role-self);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.50</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:70%;background:var(--role-manager);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.00</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:60%;background:var(--role-buddy);"></div></div></div></td></tr><tr><td>工作表現</td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.00</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:60%;background:var(--role-self);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.00</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:60%;background:var(--role-manager);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.50</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:70%;background:var(--role-buddy);"></div></div></div></td></tr><tr><td>支援可得性</td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">2.75</strong> <span class="score-low-tag">需關注</span></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:55%;background:var(--role-self);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">2.75</strong> <span class="score-low-tag">需關注</span></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:55%;background:var(--role-manager);"></div></div></div></td><td><div class="metric-cell"><div class="metric-num-row"><strong class="metric-val">3.25</strong></div><div class="metric-bar-bg"><div class="metric-bar-fill" style="width:65%;background:var(--role-buddy);"></div></div></div></td></tr></tbody></table></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">同一個 Comparison widget 能選三來源與四個共同面向。平均與 N 可用指定答案核對。例如新人學習進展是 (2+3+4+5)÷4=3.50。</p></div>
+<p class="prose-p">四人資料可能低於公司保密門檻。請管理員先確認可用的純虛構資料測試設定；若仍需較大樣本，按同一結構增加測試人員與答案並重算預期值。維持正式資料的公司保密設定。</p>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc"><a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/dashboards-tab/dashboard-management/dashboard-settings/project-mapper-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Dashboard Data (EX)<span class="ext-arrow">↗</span></a> 讀 Mapping Fields、Adding Additional Sources；<a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/dashboards-tab/widgets-ee/analysis-widgets-ee/comparison-widget-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Comparison Widget (EX)<span class="ext-arrow">↗</span></a> 讀 Source、Items、Breakouts、Display Options。尺度與直條圖分別對照 <a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/dashboards-tab/dashboard-management/dashboard-settings/scales-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Scales<span class="ext-arrow">↗</span></a> 與 <a href="https://www.qualtrics.com/support/vocalize/widgets/chart-widgets/line-and-bar-chart-widgets/" target="_blank" rel="noopener noreferrer" class="ext-link">Line &amp; Bar Chart Widgets<span class="ext-arrow">↗</span></a>。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-07" class="btn-next-step">前往第 07 步：安排一個具體的支持行動 →</a>
+                </div>
+                </section><section id="step-07" class="step-card step-card-step" aria-labelledby="title-step-07"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 07</span><h2 id="title-step-07" class="step-title">07｜安排一個具體的支持行動</h2></div><div class="step-header-meta"><span class="step-task-pill">4 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">讓 HR 與主管看到核准範圍，並將一項結果轉為可執行的協助。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-07-1"><input type="checkbox" class="task-checkbox" id="task-07-1" data-step="07" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">先讓 HR 核對完整測試結果，再請管理員設定主管可看的新人與部門範圍。主管卷的 participant 是主管本人，分析部門使用 <code>subject_department</code>。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-07-2"><input type="checkbox" class="task-checkbox" id="task-07-2" data-step="07" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">用主管 A、主管 B 的測試身分，分別確認頁面、篩選與匯出只顯示各自核准的範圍。檢查小樣本的隱藏結果；正式權限由管理員設定後才提供他人。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-07-3"><input type="checkbox" class="task-checkbox" id="task-07-3" data-step="07" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">選一項具體支持。例：E001 自評學習進展為 2 分，HR 先約 15 分鐘了解卡住的工作，再請夥伴示範一次，讓新人自行操作一次。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-07-4"><input type="checkbox" class="task-checkbox" id="task-07-4" data-step="07" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">約定一週後由 HR 詢問「這項工作現在能自己完成嗎？」留下負責人、執行日與追蹤日三個欄位即可。新人對主管的個別回饋，交由 HR 按公司規範處理。</span></label></li>
+</ul></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">一個明確的支持安排，例如「夥伴週三示範工作流程，新人當天練一次，HR 下週三追蹤」。</p></div>
+<div class="official-box"><div class="doc-tag"><span class="doc-icon">📚</span><strong>官方核心文件對照（重點研讀）</strong></div><div class="doc-desc"><a href="https://www.qualtrics.com/support/confidentiality-overview-ex/" target="_blank" rel="noopener noreferrer" class="ext-link">Confidentiality Overview (EX)<span class="ext-arrow">↗</span></a> 讀 Basic vs. Enhanced Confidentiality。保密門檻管理小群體結果的顯示；主管存取範圍另對照 <a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/participants-tab/roles-ee/" target="_blank" rel="noopener noreferrer" class="ext-link">Participant Roles EX<span class="ext-arrow">↗</span></a>。</div></div>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">完成本步後，請確認驗收標竿並前進：</span>
+                    <a href="#step-08" class="btn-next-step">前往第 08 步：用同一份指引教同事 →</a>
+                </div>
+                </section><section id="step-08" class="step-card step-card-step" aria-labelledby="title-step-08"><div class="step-card-header"><div class="step-header-left"><span class="step-badge">STEP 08</span><h2 id="title-step-08" class="step-title">08｜用同一份指引教同事</h2></div><div class="step-header-meta"><span class="step-task-pill">5 項動作</span></div></div><div class="step-card-body"><div class="goal-box"><div class="goal-tag"><span class="goal-icon">🎯</span><strong>核心目標與產出</strong></div><p class="goal-desc">帶同事完成同一流程，讓他能獨立重做。</p></div>
+<div class="checklist-card"><div class="checklist-header"><span class="chk-icon">📝</span><strong>實作動手操作清單（完成請打勾紀錄）</strong></div><ul class="task-list">
+<li class="task-item"><label class="task-label" for="task-08-1"><input type="checkbox" class="task-checkbox" id="task-08-1" data-step="08" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">先展示你的三份問卷、一封邀請、一封低分信及四個面向的比較結果，說明每份成果在流程中的用途。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-08-2"><input type="checkbox" class="task-checkbox" id="task-08-2" data-step="08" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">同事在自己的 <code>TEST_</code> 專案照第 01–04 步建立設定。沿用題庫、量尺與管理員核准的測試身分。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-08-3"><input type="checkbox" class="task-checkbox" id="task-08-3" data-step="08" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">你示範 E001 的三角色填答與結果核對；同事處理 E002，再自行完成 E003、E004。依第 05 步在全部送出前演練一次催填。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-08-4"><input type="checkbox" class="task-checkbox" id="task-08-4" data-step="08" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">同事依第 06 步完成三來源 Dashboard，說出「誰填答、評誰、哪一期」，並核對 12 組平均與有效 N。</span></label></li>
+<li class="task-item"><label class="task-label" for="task-08-5"><input type="checkbox" class="task-checkbox" id="task-08-5" data-step="08" onchange="handleTaskChange(this)"><span class="task-checkmark"></span><span class="task-content">同事提出一項支持安排，再說明何時追蹤。請他用自己的話帶你走一次流程。</span></label></li>
+</ul></div>
+<div class="checkpoint-box"><div class="cp-tag"><span class="cp-icon">✅</span><strong>驗收標竿（完成後檢查項目）</strong></div><p class="cp-desc">同事能獨立建卷、加入名單、邀請催填、核對低分信、讀懂三方結果，並安排後續支持。</p></div>
+<h3 class="section-h3">日常操作只記三件事</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-08-1"><thead><tr><th scope="col">時機</th><th scope="col">負責人</th><th scope="col">行動任務</th><th scope="col">查核重點</th></tr></thead><tbody><tr><td>每次寄送前</td><td>HR</td><td>核對新人、填答者、期別、信箱與截止日期</td><td>避免發錯信箱或期別鍵錯置</td></tr><tr><td>每次回收後</td><td>HR／專案管理者</td><td>查看完成與失敗紀錄，執行催填並核對低分通知</td><td>掌握填答進度與 11 封低分預警</td></tr><tr><td>每週追蹤</td><td>HR／主管／夥伴</td><td>確認支持行動已執行，詢問新人是否仍需協助</td><td>確保回饋真正轉化為改善循環</td></tr></tbody></table></div>
+<h3 class="section-h3">完成本輪後，再擴充三件事</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-08-2"><thead><tr><th scope="col">需求</th><th scope="col">下一個行動</th><th scope="col">成功的證據</th></tr></thead><tbody><tr><td>同一新人下個月再評</td><td>與顧問確認分期 Engagement 的作法，建立下一期測試專案並更新 cycle_id</td><td>上期與本期的回答各自保留，可分期查看</td></tr><tr><td>一位主管評兩位新人</td><td>請顧問展示獨立評量資格與任務入口；先測一位主管、兩位新人</td><td>兩份回答各有受評者與完成狀態，填一份後另一份仍可填</td></tr><tr><td>低分自動寄當期主管</td><td>請顧問提供 Workflow 可用的主管資料來源，以兩個可控信箱測試</td><td>新人 A、B 的低分各寄到正確窗口，重新執行的處理規則明確</td></tr></tbody></table></div>
+<p class="prose-p">到職每月自動邀請可進一步對照 <a href="https://www.qualtrics.com/support/employee-experience/getting-started-employee-experience/getting-started-employee-lifecycle/getting-started-with-employee-lifecycle/" target="_blank" rel="noopener noreferrer" class="ext-link">Employee Lifecycle<span class="ext-arrow">↗</span></a>。<a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/survey-tab/multiple-responses-el/" target="_blank" rel="noopener noreferrer" class="ext-link">Multiple Responses<span class="ext-arrow">↗</span></a> 是 Lifecycle 功能，設定前先讀 metadata 條件的限制；<a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/participants-tab/participants-ee/participant-import-automation-el/" target="_blank" rel="noopener noreferrer" class="ext-link">Participant Import Automation<span class="ext-arrow">↗</span></a> 用於學習如何納入符合條件的人員。</p>
+<p class="prose-p">本輪完成代表完成單期實作。上表三項及公司正式排程、存取權限，保留實際帳號證據後再交接上線。</p>
+<hr class="section-divider"></div>
+                <div class="step-card-footer">
+                    <span class="step-footer-hint">恭喜完成 8 大核心實作！查閱所有測試資料與驗算腳本：</span>
+                    <a href="#files" class="btn-next-step">前往練習檔案與本機驗算 →</a>
+                </div>
+                </section><section id="files" class="step-card step-card-files" aria-labelledby="title-files"><div class="step-card-header"><div class="step-header-left"><span class="step-badge files-badge">RESOURCE & TOOLS</span><h2 id="title-files" class="step-title">練習檔案與本機驗算</h2></div></div><div class="step-card-body"><div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-09-1"><thead><tr><th scope="col">檔案路徑</th><th scope="col">何時使用</th><th scope="col">檔案內容摘要</th></tr></thead><tbody><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_projects.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_projects.csv</code></a></td><td>第 01 步</td><td>記錄實際專案 ID 與名稱對應</td></tr><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_participants_self_poc.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_participants_self_poc.csv</code></a></td><td>第 02 步</td><td>新人自評名單，共 4 位受評新人</td></tr><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_participants_manager_poc.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_participants_manager_poc.csv</code></a></td><td>第 02 步</td><td>主管名單，共 4 位主管填答者</td></tr><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_participants_buddy_poc.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_participants_buddy_poc.csv</code></a></td><td>第 02 步</td><td>夥伴名單，共 4 位團隊夥伴填答者</td></tr><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_poc_responses.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_poc_responses.csv</code></a></td><td>第 05 步</td><td>逐份手填的指定答案，共 12 份完整作答紀錄</td></tr><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_poc_expected_metrics.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_poc_expected_metrics.csv</code></a></td><td>第 06 步</td><td>12 組預期平均、有效 N 與正向比例對照表</td></tr><tr><td><a href="materials.zip" data-material="03_練習資料/poc/engagement_dashboard_mapping.csv" download class="file-chip" title="點擊直接下載本機 CSV"><span class="chip-icon">📥</span><code>engagement_dashboard_mapping.csv</code></a></td><td>第 06 步</td><td>逐欄檢查三來源 mapping 與欄位型別</td></tr></tbody></table></div>
+<p class="prose-p">本機驗算只讀專案內 CSV，於專案根目錄執行：</p>
+<div class="code-block-card"><div class="code-block-header"><span class="code-lang">TERMINAL</span><button type="button" class="btn-copy-code" onclick="copyDirectText('python3 -B 05_工具與測試/py_code/check_poc_practice.py', this)">📋 複製指令</button></div><pre><code>python3 -B 05_工具與測試/py_code/check_poc_practice.py</code></pre></div>
+<p class="prose-p">編修這份手冊後，執行 <code>python3 -B 05_工具與測試/py_code/build_concise_guide.py</code> 即可重新產出 <code>新人關懷8步實戰手冊.html</code>。進階情境（主管一對多、到職滾動發放、Workflow 限制與 BigQuery/Python 對照）請見 <a href="materials.zip" data-material="01_精簡實作教學/進階擴充與主管一對多速查.md" target="_blank" rel="noopener noreferrer" class="ext-link">進階擴充與主管一對多速查.md<span class="ext-arrow">↗</span></a>。</p></div></section>
+        </main>
+    </div>
+
+    <footer class="page-footer">
+        <p>Qualtrics EX 新人關懷實戰教戰指南 · 一份指引，自己練習與同事帶教共用。</p>
+        <p><a href="materials.zip" data-material="01_精簡實作教學/新人關懷8步實戰手冊.md">Markdown 原稿檢視</a> · <a href="materials.zip" data-material="01_精簡實作教學/進階擴充與主管一對多速查.md">進階擴充速查</a> · <a href="#step-01">回到第 01 步</a> · <a href="#files">下載本機資料檔</a></p>
+    </footer>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script>
+    const STORAGE_KEY = 'qualtrics_ex_hub_progress_v2';
+    const THEME_KEY = 'qualtrics_ex_theme';
+    const TOTAL_TASKS_STATIC = 38;
+
+    function initTheme() {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    }
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', cur);
+        localStorage.setItem(THEME_KEY, cur);
+        showToast(cur === 'dark' ? '已切換為深色模式 🌙' : '已切換為淺色模式 ☀️');
+    }
+
+    function showToast(message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            toast.style.transition = 'all 0.2s ease';
+            setTimeout(() => toast.remove(), 200);
+        }, 2200);
+    }
+
+    function copyDirectText(text, btnElement) {
+        if (!text) return;
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => {
+                flashBtnSuccess(btnElement);
+                showToast('✓ 已複製到剪貼簿！');
+            }).catch(() => fallbackCopy(text, btnElement));
+        } else {
+            fallbackCopy(text, btnElement);
+        }
+    }
+
+    function fallbackCopy(text, btnElement) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            flashBtnSuccess(btnElement);
+            showToast('✓ 已複製到剪貼簿！');
+        } catch (e) {
+            showToast('複製失敗，請手動選取複製');
+        }
+        document.body.removeChild(ta);
+    }
+
+    function flashBtnSuccess(btn) {
+        if (!btn) return;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✓ 已複製！';
+        btn.style.borderColor = '#10b981';
+        btn.style.color = '#10b981';
+        setTimeout(() => {
+            btn.innerHTML = orig;
+            btn.style.borderColor = '';
+            btn.style.color = '';
+        }, 1800);
+    }
+
+    function copyTemplateText(btn) {
+        const card = btn.closest('.template-card');
+        if (!card) return;
+        const src = card.querySelector('.hidden-copy-source');
+        if (src) {
+            copyDirectText(src.value, btn);
+        }
+    }
+
+    function copyTableQuestions(tableId) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        const rows = table.querySelectorAll('tbody tr');
+        const lines = [];
+        rows.forEach(tr => {
+            const qid = tr.querySelector('.td-qid')?.textContent.trim() || '';
+            const qtext = tr.querySelector('.qtext-span')?.textContent.trim() || '';
+            if (qid && qtext) {
+                lines.push(`${qid}\t${qtext}`);
+            }
+        });
+        copyDirectText(lines.join('\n'), null);
+        showToast(`✓ 已複製全卷 ${lines.length} 道題目（含題號）！`);
+    }
+
+    function filterTable(input, tableId) {
+        const filter = input.value.trim().toLowerCase();
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        const rows = table.querySelectorAll('tbody tr');
+        let visibleCount = 0;
+        rows.forEach(tr => {
+            const text = tr.textContent.toLowerCase();
+            const match = text.includes(filter);
+            tr.style.display = match ? '' : 'none';
+            if (match) visibleCount++;
+        });
+        const pill = table.closest('.qbank-details')?.querySelector('.qbank-count-pill');
+        if (pill) {
+            pill.textContent = filter ? `篩選出 ${visibleCount} 題` : `共 ${rows.length} 題`;
+        }
+    }
+
+    function toggleAllDetails() {
+        const detailsList = document.querySelectorAll('.qbank-details');
+        const anyOpen = [...detailsList].some(d => d.open);
+        detailsList.forEach(d => d.open = !anyOpen);
+        showToast(!anyOpen ? '已展開所有題庫' : '已摺疊所有題庫');
+    }
+
+    function loadSavedProgress() {
+        try {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            document.querySelectorAll('.task-checkbox').forEach(cb => {
+                if (data[cb.id]) {
+                    cb.checked = true;
+                }
+            });
+            updateProgress();
+        } catch (e) {
+            console.error('Failed to load progress', e);
+        }
+    }
+
+    function handleTaskChange(cb) {
+        try {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            if (cb.checked) {
+                data[cb.id] = true;
+            } else {
+                delete data[cb.id];
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+            console.error('Failed to save progress', e);
+        }
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const allBoxes = [...document.querySelectorAll('.task-checkbox')];
+        const total = allBoxes.length || TOTAL_TASKS_STATIC;
+        const checked = allBoxes.filter(cb => cb.checked).length;
+        const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+        const bar = document.getElementById('global-progress-bar');
+        const txt = document.getElementById('global-progress-text');
+        if (bar) bar.style.width = pct + '%';
+        if (txt) txt.textContent = `${checked} / ${total} 項 (${pct}%)`;
+
+        let completedSteps = 0;
+        for (let s = 1; s <= 8; s++) {
+            const stepStr = s.toString().padStart(2, '0');
+            const stepBoxes = allBoxes.filter(cb => cb.dataset.step === stepStr);
+            const stepTotal = stepBoxes.length;
+            const stepChecked = stepBoxes.filter(cb => cb.checked).length;
+            const navLink = document.getElementById(`nav-link-step-${stepStr}`);
+            const badge = document.getElementById(`badge-step-${stepStr}`);
+
+            if (stepTotal > 0 && stepChecked === stepTotal) {
+                completedSteps++;
+                navLink?.classList.add('completed');
+                if (badge) badge.textContent = '已完成 ✓';
+            } else {
+                navLink?.classList.remove('completed');
+                if (badge) badge.textContent = stepChecked > 0 ? `${stepChecked}/${stepTotal} 項` : `${stepTotal} 項待辦`;
+            }
+        }
+
+        const sideCount = document.getElementById('sidebar-step-count');
+        if (sideCount) sideCount.textContent = `${completedSteps}/8 步完成`;
+    }
+
+    function resetProgress() {
+        if (!confirm('確定要清空所有步驟的打勾紀錄，重新開始實作練習嗎？')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        document.querySelectorAll('.task-checkbox').forEach(cb => cb.checked = false);
+        updateProgress();
+        showToast('已重設實作打勾紀錄！');
+    }
+
+    function initScrollSpy() {
+        const sections = document.querySelectorAll('section.step-card');
+        const navLinks = document.querySelectorAll('.nav-step-link');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const scrollPos = window.scrollY + 120;
+            sections.forEach(sec => {
+                if (sec.offsetTop <= scrollPos) {
+                    current = sec.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        }, { passive: true });
+    }
+
+    let printSaved = [];
+    window.addEventListener('beforeprint', () => {
+        printSaved = [...document.querySelectorAll('details')].map(d => [d, d.open]);
+        printSaved.forEach(([d]) => d.open = true);
+    });
+    window.addEventListener('afterprint', () => {
+        printSaved.forEach(([d, open]) => d.open = open);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadSavedProgress();
+        initScrollSpy();
+    });
+    </script>
+<p class="hub-status" role="status" aria-live="polite" id="hub-status"></p><script src="materials.js" defer></script></body>
+</html>
