@@ -758,6 +758,31 @@ html{scroll-padding-top:92px}body{padding-top:66px}
 .hub-guide{padding-top:45px;margin-top:55px;border-top:3px solid #b58a43}.hub-guide .guide-toc{position:static;margin-bottom:28px}.hub-guide h1{font-size:30px}.hub-guide h2{font-size:24px;margin-top:36px}.hub-guide p,.hub-guide li{max-width:85ch}.hub-guide .toc-links{display:flex;flex-wrap:wrap;gap:8px}.hub-guide .toc-links a{font-size:13px;padding:5px 9px;border:1px solid #dce6e5;border-radius:5px}.hub-guide pre{white-space:pre;overflow:auto}.hub-guide :target{scroll-margin-top:90px}
 .hero h1{max-width:760px}.road{border-top:3px solid #63928e;transition:transform .15s,box-shadow .15s}.road:hover{transform:translateY(-2px);box-shadow:0 7px 20px #173d3812}.road:last-child{border-top-color:#bd924a}.hero .eyebrow{color:#a27432}
 .hub-status{position:fixed;bottom:18px;right:18px;z-index:60;padding:12px 20px;background:#173d4c;color:white;border-radius:8px;max-width:calc(100vw - 36px);font-size:14px}.hub-status:empty{display:none}
+.hub-progress{position:fixed;top:66px;left:0;height:3px;width:0;background:linear-gradient(90deg,#dfb365,#239b96);z-index:55;pointer-events:none;transition:width .08s linear}
+.hub-top-btn{position:fixed;right:20px;bottom:22px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid #2b5260;background:#102f40;color:#f3d286;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #102f4033;opacity:0;pointer-events:none;transition:opacity .18s,transform .15s}
+.hub-top-btn.show{opacity:1;pointer-events:auto}.hub-top-btn:hover{background:#146c70;color:#fff;transform:translateY(-2px)}
+
+/* guide.html 在 Q Hub 內精簡雙重頂欄：隱藏重複標題，只保留緊湊進度工具列 */
+body.hub-page-guide .top-bar .brand-group{display:none}
+body.hub-page-guide .top-bar-inner{padding:8px 24px!important;justify-content:flex-end}
+body.hub-page-guide .sidebar{top:126px!important}
+
+/* resources.html 三分頁切換列 */
+.res-tabs{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #d5e2df;border-radius:12px;padding:8px;margin:18px 0 22px;position:sticky;top:76px;z-index:25;box-shadow:0 4px 14px #102f400c}
+.res-tabs button{border:0;background:transparent;color:#4a6569;font:inherit;font-size:14px;font-weight:700;padding:9px 15px;border-radius:8px;cursor:pointer}
+.res-tabs button:hover{background:#edf4f2;color:#102f40}
+.res-tabs button[aria-selected=true]{background:#146c70;color:#fff}
+.hub-guide{padding-top:16px;margin-top:12px;border-top:0}
+.hub-guide[hidden],.res-panel[hidden]{display:none!important}
+
+/* 儀表板口徑切換與自動三方落差診斷卡 */
+.metric-toggle{display:inline-flex;background:#e8f0ed;border:1px solid #c7d9d4;border-radius:8px;padding:3px;gap:3px}
+.metric-toggle button{border:0;background:transparent;color:#35565b;font:inherit;font-size:12.8px;font-weight:700;padding:6px 12px;border-radius:6px;cursor:pointer}
+.metric-toggle button.active{background:#146c70;color:#fff}
+.insight-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.insight-card{background:#faf8f2;border:1px solid #e6dbc2;border-left:4px solid #b58a43;border-radius:8px;padding:11px 13px;font-size:13px;color:#3f3a2e}
+.insight-card strong{display:block;font-size:12px;color:#8a621c;margin-bottom:3px}
+.insight-card.warn{background:#fdf3ef;border-color:#e9c3b6;border-left-color:#b2462b}.insight-card.warn strong{color:#9a361d}
 
 /* 整併自實作實驗室的互動元件樣式（限定於 .lab-embed，不影響其他區塊） */
 .lab-embed{--self:#146c70;--manager:#b58a43;--buddy:#3b6e8c;margin:26px 0 34px;display:grid;gap:22px}
@@ -810,11 +835,11 @@ html{scroll-padding-top:92px}body{padding-top:66px}
 .lab-embed #simulator summary{cursor:pointer;font-weight:700;color:#173d4c}
 
 @media(max-width:980px){.hub-owner{display:none}.hub-nav{gap:16px;padding:0 16px}.lab-page>aside{top:66px}.lab-embed .project-grid,.lab-embed .chart{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){body{padding-top:106px}.hub-nav{height:106px;flex-wrap:wrap;gap:0;padding:10px 16px}.hub-brand{height:32px}.hub-links{width:100%;gap:2px}.hub-links a{padding:9px 10px;font-size:12px}.side{position:static}.top-bar{top:106px!important}.lab-page>aside{top:106px}.hub-file-list{grid-template-columns:1fr}.hub-catalog{padding:20px 16px}html{scroll-padding-top:140px}.hub-guide :target{scroll-margin-top:130px}.lab-embed>section{padding:20px 16px}.lab-embed .project-grid,.lab-embed .two,.lab-embed .filters,.lab-embed .stats.compact,.lab-embed .chart{grid-template-columns:1fr}}
+@media(max-width:760px){body{padding-top:106px}.hub-nav{height:106px;flex-wrap:wrap;gap:0;padding:10px 16px}.hub-progress{top:106px}.res-tabs{top:114px}.insight-strip{grid-template-columns:1fr}.hub-brand{height:32px}.hub-links{width:100%;gap:2px}.hub-links a{padding:9px 10px;font-size:12px}.side{position:static}.top-bar{top:106px!important}.lab-page>aside{top:106px}.hub-file-list{grid-template-columns:1fr}.hub-catalog{padding:20px 16px}html{scroll-padding-top:140px}.hub-guide :target{scroll-margin-top:130px}.lab-embed>section{padding:20px 16px}.lab-embed .project-grid,.lab-embed .two,.lab-embed .filters,.lab-embed .stats.compact,.lab-embed .chart{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.road,.lab-embed .bar{transition:none}}
 @media print{body{padding-top:0}.hub-nav,.hub-catalog,.hub-status,.hub-bridge{display:none!important}.hub-guide{break-before:page}}
 </style><meta name="theme-color" content="#102f40"></head>
-<body><nav class="hub-nav" aria-label="網站導覽"><a class="hub-brand" href="index.html"><span class="hub-mark">Q</span> Q HUB</a><div class="hub-links"><a href="index.html">學習地圖與實驗室</a><a href="guide.html" aria-current="page">精簡實作8步</a><a href="resources.html">進階資源</a><a href="exam.html">證照模擬考（140題）</a><a href="index.html#materials">教材下載</a></div><span class="hub-owner">TIM CHO · LEARNING NOTES</span></nav>
+<body class="hub-page-guide"><nav class="hub-nav" aria-label="網站導覽"><a class="hub-brand" href="index.html"><span class="hub-mark">Q</span> Q HUB</a><div class="hub-links"><a href="index.html">學習地圖與實驗室</a><a href="guide.html" aria-current="page">精簡實作8步</a><a href="resources.html">進階資源</a><a href="exam.html">證照模擬考（150題）</a><a href="index.html#materials">教材下載</a></div><span class="hub-owner">TIM CHO · LEARNING NOTES</span></nav><div class="hub-progress" id="hub-progress" aria-hidden="true"></div>
     <header class="top-bar">
         <div class="top-bar-inner">
             <div class="brand-group">
@@ -1038,6 +1063,8 @@ html{scroll-padding-top:92px}body{padding-top:66px}
 <div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-08-2"><thead><tr><th scope="col">需求</th><th scope="col">下一個行動</th><th scope="col">成功的證據</th></tr></thead><tbody><tr><td>同一新人下個月再評</td><td>與顧問確認分期 Engagement 的作法，建立下一期測試專案並更新 cycle_id</td><td>上期與本期的回答各自保留，可分期查看</td></tr><tr><td>一位主管評兩位新人</td><td>請顧問展示獨立評量資格與任務入口；先測一位主管、兩位新人</td><td>兩份回答各有受評者與完成狀態，填一份後另一份仍可填</td></tr><tr><td>低分自動寄當期主管</td><td>請顧問提供 Workflow 可用的主管資料來源，以兩個可控信箱測試</td><td>新人 A、B 的低分各寄到正確窗口，重新執行的處理規則明確</td></tr></tbody></table></div>
 <p class="prose-p">到職每月自動邀請可進一步對照 <a href="https://www.qualtrics.com/support/employee-experience/getting-started-employee-experience/getting-started-employee-lifecycle/getting-started-with-employee-lifecycle/" target="_blank" rel="noopener noreferrer" class="ext-link">Employee Lifecycle<span class="ext-arrow">↗</span></a>。<a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/survey-tab/multiple-responses-el/" target="_blank" rel="noopener noreferrer" class="ext-link">Multiple Responses<span class="ext-arrow">↗</span></a> 是 Lifecycle 功能，設定前先讀 metadata 條件的限制；<a href="https://www.qualtrics.com/support/employee-experience/creating-ee-project/participants-tab/participants-ee/participant-import-automation-el/" target="_blank" rel="noopener noreferrer" class="ext-link">Participant Import Automation<span class="ext-arrow">↗</span></a> 用於學習如何納入符合條件的人員。</p>
 <p class="prose-p">本輪完成代表完成單期實作。上表三項及公司正式排程、存取權限，保留實際帳號證據後再交接上線。</p>
+<h3 class="section-h3">公司帳號實作排錯快查（6 大常見卡關）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="資料表格"><table class="modern-table" id="table-step-08-3"><thead><tr><th scope="col">卡關現象</th><th scope="col">常見原因</th><th scope="col">一秒排查與解法</th></tr></thead><tbody><tr><td>匯入名單中文變亂碼或欄名報錯</td><td>CSV 非 UTF-8 編碼，或欄名與平台範本不同</td><td>先下載平台 Participants 匯入範本核對欄名，以 <code>CSV UTF-8</code> 另存後重傳</td></tr><tr><td>改完題目文字，但測試連結沒更新</td><td>修改完草稿忘記按 <strong>Publish</strong></td><td>回到 Survey 右上角按 <strong>Publish</strong>，再用正式邀請連結重整確認</td></tr><tr><td>送出 1 或 2 分，卻沒收到低分通知信</td><td>條件設成 <code>AND</code>、Workflow 未啟用、或收件人誤填動態欄位</td><td>進 <strong>Workflows → Run History</strong> 看失敗原因；四題改用同一組 <code>OR</code> 條件＋固定測試信箱</td></tr><tr><td>Dashboard 畫不出三角色平均或數字消失</td><td>共同題型別誤設 <code>Text</code>、或 4 人樣本低於公司保密門檻（常見 5 人）</td><td>核對 Data Mapper 四題為 <strong>`Number Set`</strong>、<code>rater_role</code> 為 <strong>`Text Set`</strong>；4 人隱藏屬保密門檻正常現象，請管理員於純虛構 <code>TEST_</code> 環境確認</td></tr><tr><td>Comparison Widget 看不到另兩份專案數據</td><td>未執行 <strong>Add Source</strong> 或另兩卷未映射到同一欄位名</td><td>進 Dashboard Data → <strong>Add Source</strong> 掛入主管／夥伴專案，確認三卷都對到同一個 <code>learning</code> 等欄位</td></tr><tr><td>同位主管評完新人 A，無法再評新人 B</td><td>單一 Engagement 預設一人一份資格，且 EX 不支援 Loop &amp; Merge</td><td>屬平台原生設計；依 <a href="materials.zip" data-material="01_精簡實作教學/進階擴充與主管一對多速查.md" target="_blank" rel="noopener noreferrer" class="ext-link">進階擴充與主管一對多速查.md<span class="ext-arrow">↗</span></a> 改用 360 Portal、分期專案或向顧問驗收多任務入口</td></tr></tbody></table></div>
 <hr class="section-divider"></div>
                 <div class="step-card-footer">
                     <span class="step-footer-hint">恭喜完成 8 大核心實作！查閱所有測試資料與驗算腳本：</span>
@@ -1291,5 +1318,18 @@ html{scroll-padding-top:92px}body{padding-top:66px}
         initScrollSpy();
     });
     </script>
-<p class="hub-status" role="status" aria-live="polite" id="hub-status"></p><script src="materials.js" defer></script></body>
+<p class="hub-status" role="status" aria-live="polite" id="hub-status"></p><script src="materials.js" defer></script><button type="button" class="hub-top-btn" id="hub-top-btn" aria-label="回到頂部" title="回到頂部">↑</button><script>
+(()=>{
+  const bar = document.getElementById('hub-progress'), btn = document.getElementById('hub-top-btn');
+  if (!bar || !btn) return;
+  function onScroll() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)).toFixed(1) + '%' : '0%';
+    btn.classList.toggle('show', window.scrollY > 360);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  btn.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+  onScroll();
+})();
+</script></body>
 </html>
