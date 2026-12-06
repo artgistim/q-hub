@@ -752,18 +752,69 @@ html{scroll-padding-top:92px}body{padding-top:66px}
 .side,.lab-page>aside{top:66px;background:#173d4c}.side nav a:hover{background:#2b5260}
 .top-bar{top:66px!important;z-index:30!important}.sidebar{top:150px!important}
 .hub-note{margin:26px 0;padding:14px 18px;border-left:3px solid #ba8b41;background:#f6efdf;font-size:14px;color:#4c493f}
-.hub-bridge{display:flex;gap:12px;flex-wrap:wrap;padding-top:12px}.hub-bridge a{font-size:14px;text-decoration:none;padding:8px 14px;border:1px solid #b7c9c7;border-radius:7px}
-.hub-intro{border-top:1px solid #cddbd8;padding-top:22px;margin-top:20px}.hub-intro p{font-size:14px;color:#576d73}
+.hub-bridge{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px}.hub-bridge a{font-size:13.5px;text-decoration:none;padding:8px 14px;border:1px solid #b7c9c7;border-radius:7px;background:#fff;color:#173d4c;font-weight:600}.hub-bridge a:hover{background:#edf4f2;border-color:#146c70}
+.hub-intro{border-top:1px solid #cddbd8;padding-top:20px;margin-top:20px}.hub-intro p{font-size:14px;color:#576d73}
 .hub-catalog{padding:30px;background:white;border:1px solid #dce6e5;border-radius:14px;margin:30px 0}.hub-catalog>p{font-size:14px}.hub-file-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 20px;padding:10px 18px 18px}.hub-file-list a{padding:10px 0;font-size:13px;overflow-wrap:anywhere;display:flex;align-items:start;justify-content:space-between;gap:12px;border-bottom:1px solid #e5ecea}.hub-file-list small{white-space:nowrap;color:#657b80;font-size:11px}.hub-catalog summary{cursor:pointer;padding:14px;font-weight:600}.hub-catalog details{border:1px solid #dce6e5;border-radius:9px;margin:12px 0}.hub-catalog .hub-download-all{display:inline-block;background:#146c70;color:white;padding:11px 20px;border-radius:8px;text-decoration:none}
 .hub-guide{padding-top:45px;margin-top:55px;border-top:3px solid #b58a43}.hub-guide .guide-toc{position:static;margin-bottom:28px}.hub-guide h1{font-size:30px}.hub-guide h2{font-size:24px;margin-top:36px}.hub-guide p,.hub-guide li{max-width:85ch}.hub-guide .toc-links{display:flex;flex-wrap:wrap;gap:8px}.hub-guide .toc-links a{font-size:13px;padding:5px 9px;border:1px solid #dce6e5;border-radius:5px}.hub-guide pre{white-space:pre;overflow:auto}.hub-guide :target{scroll-margin-top:90px}
 .hero h1{max-width:760px}.road{border-top:3px solid #63928e;transition:transform .15s,box-shadow .15s}.road:hover{transform:translateY(-2px);box-shadow:0 7px 20px #173d3812}.road:last-child{border-top-color:#bd924a}.hero .eyebrow{color:#a27432}
 .hub-status{position:fixed;bottom:18px;right:18px;z-index:60;padding:12px 20px;background:#173d4c;color:white;border-radius:8px;max-width:calc(100vw - 36px);font-size:14px}.hub-status:empty{display:none}
-@media(max-width:980px){.hub-owner{display:none}.hub-nav{gap:16px;padding:0 16px}.lab-page>aside{top:66px}}
-@media(max-width:760px){body{padding-top:106px}.hub-nav{height:106px;flex-wrap:wrap;gap:0;padding:10px 16px}.hub-brand{height:32px}.hub-links{width:100%;gap:2px}.hub-links a{padding:9px 10px;font-size:12px}.side{position:static}.top-bar{top:106px!important}.lab-page>aside{top:106px}.hub-file-list{grid-template-columns:1fr}.hub-catalog{padding:20px 16px}html{scroll-padding-top:140px}.hub-guide :target{scroll-margin-top:130px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.road{transition:none}}
+
+/* 整併自實作實驗室的互動元件樣式（限定於 .lab-embed，不影響其他區塊） */
+.lab-embed{--self:#146c70;--manager:#b58a43;--buddy:#3b6e8c;margin:26px 0 34px;display:grid;gap:22px}
+.lab-embed>section{background:#fff;border:1px solid #dce6e5;border-radius:14px;padding:26px 28px;box-shadow:0 4px 18px #102f4008}
+.lab-embed .section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.lab-embed .eyebrow{font-size:11.5px;letter-spacing:.14em;font-weight:750;color:#a27432;margin-bottom:4px}
+.lab-embed h2{margin:0;font-size:23px;color:#102f40}
+.lab-embed h3{margin:0 0 8px;font-size:16.5px;color:#173d4c}
+.lab-embed .section-chip{background:#e6f0ee;color:#14565a;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+.lab-embed .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.lab-embed .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+.lab-embed .panel{background:#f7faf9;border:1px solid #dce6e5;border-radius:10px;padding:16px 18px}
+.lab-embed .panel-step{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.08em;color:#146c70;background:#e2f1ef;padding:2px 8px;border-radius:5px;margin-bottom:6px}
+.lab-embed .notice{margin:14px 0;padding:12px 15px;border-left:3px solid #b58a43;background:#faf5e8;border-radius:0 8px 8px 0;font-size:14px;color:#4a4437}
+.lab-embed .download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
+.lab-embed .download-grid a{display:block;padding:9px 12px;border:1px solid #d5e2df;border-radius:8px;background:#fff;text-decoration:none;font-size:13px;color:#155f68;font-weight:600}
+.lab-embed .download-grid a:hover{background:#edf5f3;border-color:#146c70}
+.lab-embed .scenario-picker{display:inline-flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#173d4c;margin-top:6px}
+.lab-embed .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.lab-embed .filters label,.lab-embed .panel label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:#274a50;margin-bottom:8px}
+.lab-embed .panel label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px;font-weight:600}
+.lab-embed select,.lab-embed input[type=date],.lab-embed input[type=number]{min-height:38px;padding:6px 10px;border:1px solid #a8c0ba;border-radius:7px;background:#fff;color:#102f40;font:inherit;font-size:14px}
+.lab-embed .filter-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.lab-embed .filter-footer p{margin:0;font-size:13.5px;font-weight:650;color:#3b5e63}
+.lab-embed button.secondary{background:#fff;border:1px solid #9eb8b2;border-radius:7px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:#173d4c;cursor:pointer}
+.lab-embed button.secondary:hover{background:#eef5f3}
+.lab-embed .stats.compact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.lab-embed .stats.compact>div{background:#f3f7f6;border:1px solid #dce6e5;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#4f696e}
+.lab-embed .stats.compact b{display:block;font-size:22px;color:#102f40;margin-bottom:2px}
+.lab-embed .chart-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.lab-embed .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:650}
+.lab-embed .legend .self{color:var(--self)}.lab-embed .legend .manager{color:var(--manager)}.lab-embed .legend .buddy{color:var(--buddy)}
+.lab-embed .chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;min-height:245px;padding:18px 14px 12px;background:#fafcfb;border:1px solid #e3ecea;border-radius:12px;margin-bottom:14px}
+.lab-embed .chart-group{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lab-embed .bars{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:210px;width:100%}
+.lab-embed .bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px}
+.lab-embed .bar{width:28px;border-radius:6px 6px 0 0;transition:height .2s ease}
+.lab-embed .bar-value{font-size:12px;font-weight:750;color:#173d4c}
+.lab-embed .bar-n{font-size:11px;color:#627b7f}
+.lab-embed .group-title{font-size:13.5px;font-weight:700;color:#102f40;text-align:center}
+.lab-embed .empty-panel{padding:14px 16px;background:#fdf3ec;border:1px solid #e6c5b0;border-radius:10px;margin-bottom:12px;font-size:14px}
+.lab-embed .tablewrap details{border:1px solid #dce6e5;border-radius:9px;padding:10px 14px;background:#fff}
+.lab-embed .tablewrap summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#173d4c}
+.lab-embed .tablewrap table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.lab-embed .tablewrap th,.lab-embed .tablewrap td{border:1px solid #e1eae7;padding:7px 10px;text-align:left}
+.lab-embed .tablewrap th{background:#edf4f2}
+.lab-embed output{display:block;margin-top:10px;padding:10px 12px;background:#e8f3f1;border-radius:7px;font-weight:700;color:#104649;font-size:14px}
+.lab-embed .subtle{font-size:12.8px;color:#5a7276;margin:10px 0 0}
+.lab-embed #simulator details{margin-top:12px;padding:12px 15px;border:1px solid #dce6e5;border-radius:9px;background:#fafcfb;font-size:14px}
+.lab-embed #simulator summary{cursor:pointer;font-weight:700;color:#173d4c}
+
+@media(max-width:980px){.hub-owner{display:none}.hub-nav{gap:16px;padding:0 16px}.lab-page>aside{top:66px}.lab-embed .project-grid,.lab-embed .chart{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){body{padding-top:106px}.hub-nav{height:106px;flex-wrap:wrap;gap:0;padding:10px 16px}.hub-brand{height:32px}.hub-links{width:100%;gap:2px}.hub-links a{padding:9px 10px;font-size:12px}.side{position:static}.top-bar{top:106px!important}.lab-page>aside{top:106px}.hub-file-list{grid-template-columns:1fr}.hub-catalog{padding:20px 16px}html{scroll-padding-top:140px}.hub-guide :target{scroll-margin-top:130px}.lab-embed>section{padding:20px 16px}.lab-embed .project-grid,.lab-embed .two,.lab-embed .filters,.lab-embed .stats.compact,.lab-embed .chart{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.road,.lab-embed .bar{transition:none}}
 @media print{body{padding-top:0}.hub-nav,.hub-catalog,.hub-status,.hub-bridge{display:none!important}.hub-guide{break-before:page}}
 </style><meta name="theme-color" content="#102f40"></head>
-<body><nav class="hub-nav" aria-label="網站導覽"><a class="hub-brand" href="index.html"><span class="hub-mark">Q</span> Q HUB</a><div class="hub-links"><a href="index.html">學習地圖</a><a href="guide.html" aria-current="page">精簡實作8步</a><a href="lab.html">實作實驗室</a><a href="resources.html">進階資源</a><a href="exam.html">證照模擬考（140題）</a><a href="index.html#materials">教材下載</a></div><span class="hub-owner">TIM CHO · LEARNING NOTES</span></nav>
+<body><nav class="hub-nav" aria-label="網站導覽"><a class="hub-brand" href="index.html"><span class="hub-mark">Q</span> Q HUB</a><div class="hub-links"><a href="index.html">學習地圖與實驗室</a><a href="guide.html" aria-current="page">精簡實作8步</a><a href="resources.html">進階資源</a><a href="exam.html">證照模擬考（140題）</a><a href="index.html#materials">教材下載</a></div><span class="hub-owner">TIM CHO · LEARNING NOTES</span></nav>
     <header class="top-bar">
         <div class="top-bar-inner">
             <div class="brand-group">
